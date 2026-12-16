@@ -3,7 +3,7 @@
 **From Information to Civilization — A Self-Consistent Framework (working title)**
 
 > **状态**：书稿骨架 **v0.1**（2026-12-16 落盘）；正文尚未定稿。本仓库先保存：元定义、提纲、术语表、待办/问题、实验验证记录、可跑代码与精选结果。
-> **作者**：twilight1233（待确认署名）；**仓库**：本地 git 已提交，尚未推远端。
+> **作者**：twilight1233（待确认署名）；**仓库**：[`twilight1233/from-information-to-civilization`](https://github.com/twilight1233/from-information-to-civilization)（public；main；已推送）。
 > **许可**：书稿/文档/数据/结果 = **CC0 1.0**（公有领域奉献，不要求署名）；代码 = **MIT**。见 [`LICENSE-CC0`](LICENSE-CC0)、[`LICENSE`](LICENSE)。
 > **原则**：先落盘、再改写；区分「已定义 / 假设 / 实验观察 / 待验证」，不把推测写成结论。
 > **偏见声明**：作者非信息论/哲学/历史专业出身；AI 参与整理与代码。**最想被打脸的 10 个点**见 [`05-偏见与反驳.md`](05-偏见与反驳.md)；欢迎直接开 issue 拆桥。
@@ -97,7 +97,7 @@ cargo build --release          # 或 sh scripts/build-local.sh
 
 - [ ] 书名 / 英文名 / 署名 / GitHub 用户名 / 仓库名（建议 `from-information-to-civilization`）。
 - [x] 许可证：书稿/文档/数据 = **CC0 1.0**；代码 = **MIT**（按“最开源”落盘；不可逆，公开前可改 CC BY 4.0）。
-- [ ] 远端：GitHub 公开（作者已说公开）；仓库 URL 待提供；本机未装 `gh`，未擅自 push。
+- [x] 远端：GitHub 公开，[`twilight1233/from-information-to-civilization`](https://github.com/twilight1233/from-information-to-civilization) 已推送（main + tags）。
 - [ ] 英文 README / abstract / 一页版；是否先给 LessWrong/复杂系统读者试读。
 - [ ] 元定义与四干的最终措辞（尤其“香农信息→四干”的桥、四干是否恰好四个）。
 - [ ] 1.0 的篇幅与目标读者（原计划：2–3 万字、英文/双语、LessWrong/复杂系统/AGI 意识方向）。
@@ -113,4 +113,4 @@ cargo build --release          # 或 sh scripts/build-local.sh
 
 ---
 
-*本仓库当前为**本地 git 提交**（含 v0.1.1）；远端与最终署名待作者确认。*
+*远端：<https://github.com/twilight1233/from-information-to-civilization>（public）。最终署名/英文版/许可证若有调整，会在公开前说明。*
