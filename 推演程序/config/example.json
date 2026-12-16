@@ -1,0 +1,47 @@
+{
+  "_comment": "示例配置：覆盖规则 + 定制第 0 个文明。去掉 _comment 不影响（未知字段会被忽略）。",
+  "rules": {
+    "birth_rate": 0.18,
+    "migration_rate": 0.012,
+    "tech_rate": 1.35,
+    "war_rate": 0.0022,
+    "alliance_rate": 0.003,
+    "fission_rate": 0.0025,
+    "event_rate": 1.0,
+    "climate_amp": 0.10,
+    "person_sigma": 14.0,
+    "crowding_effect": 0.65,
+    "cell_cap_base": 30.0,
+    "worker_output": 2.0,
+    "max_pop": 1000000,
+    "map_every": 100,
+    "max_maps": 30,
+    "tech_cost_base": 600.0,
+    "tech_cost_step": 500.0,
+    "start_year": 0
+  },
+  "custom_civs": [
+    {
+      "index": 0,
+      "name": "落日圣约",
+      "archetype": "theocratic",
+      "traits": {
+        "religiosity": 88,
+        "zeal": 80,
+        "curiosity": 56,
+        "purity": 62,
+        "xeno": 52,
+        "memory": 74
+      },
+      "trend": {
+        "religiosity": -0.085,
+        "zeal": -0.065,
+        "curiosity": 0.03,
+        "purity": -0.015
+      },
+      "stability": 36,
+      "sigma": 18,
+      "creed": "落日圣约"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# build artifacts
+**/target/
+*.tgz
+# generated outputs (kept locally; curated copies live in results/)
+推演程序/out/
+# private operational logs / machine-specific scripts (not for public repo)
+推演程序/实验日志.md
+推演程序/监控日志.md
+推演程序/明早先看.md
+推演程序/scripts/build.sh
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# duplicate source note kept locally (sanitized copy is in notes/)
+讨论概述与解读-2026-12-16.md
