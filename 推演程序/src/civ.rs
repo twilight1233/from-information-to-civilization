@@ -177,6 +177,10 @@ pub struct Civ {
     pub centralization: f32,
     pub hierarchy: f32,
     pub openness: f32,
+    /// C: 参与/发言权（0–100）；谁有 voice，与 openness（文化开放）和 centralization（集权）分开
+    pub participation: f32,
+    /// C: 对统治者的约束/分权（0–100）
+    pub constraints: f32,
     pub sacred: f32,
     pub inequality: f32,
     pub elite_share: f32,
@@ -238,6 +242,8 @@ impl Civ {
             centralization: 40.0,
             hierarchy: 40.0,
             openness: 50.0,
+            participation: 15.0,
+            constraints: 10.0,
             sacred: 50.0,
             inequality: 40.0,
             elite_share: 0.1,
@@ -337,7 +343,7 @@ impl Civ {
                 "神权制"
             } else if h >= 58.0 {
                 "贵族制"
-            } else if o >= 55.0 && c < 42.0 {
+            } else if (o >= 55.0 && c < 42.0) || (self.participation >= 55.0 && self.constraints >= 45.0) {
                 "议事制"
             } else {
                 "长老制"
@@ -347,7 +353,7 @@ impl Civ {
                 "神权制"
             } else if h >= 58.0 {
                 "贵族制"
-            } else if o >= 55.0 && c < 42.0 {
+            } else if (o >= 55.0 && c < 42.0) || (self.participation >= 55.0 && self.constraints >= 45.0) {
                 "议事制"
             } else {
                 "酋长制"
@@ -356,9 +362,12 @@ impl Civ {
             "神权制"
         } else if h >= 58.0 {
             "贵族制"
+        } else if self.participation >= 60.0 && self.constraints >= 55.0 {
+            // C: 高参与 + 高约束 → 代议制（即使集权/官僚仍在）；门槛偏高，避免“一到 1000 年自动民主”
+            "代议制"
         } else if admin >= 5.0 && c >= 55.0 {
             "官僚制"
-        } else if c < 48.0 && o >= 55.0 {
+        } else if c < 48.0 && (o >= 55.0 || self.participation >= 55.0) {
             "议事制"
         } else {
             "君主制"
@@ -373,12 +382,14 @@ impl Civ {
     /// Structural code (for non-human forms / machine-readable description).
     pub fn form_code(&self) -> String {
         format!(
-            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
+            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"participation\":{:.0},\"constraints\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
             self.polity_level(),
             self.regime(),
             self.centralization,
             self.hierarchy,
             self.openness,
+            self.participation,
+            self.constraints,
             self.sacred,
             self.legitimacy,
             self.stability,

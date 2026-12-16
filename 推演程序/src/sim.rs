@@ -188,6 +188,8 @@ pub struct YearStat {
     pub mean_loyalty: f32,
     pub mean_info_flow: f32,
     pub mean_education: f32,
+    pub mean_participation: f32,
+    pub mean_constraints: f32,
     pub inventions_year: u32,
     pub inventions_cum: u32,
 }
@@ -276,6 +278,8 @@ pub struct WorldSummary {
     pub lang_extinct: u16,
     pub inventions_total: u32,
     pub mean_education_final: f32,
+    pub mean_participation_final: f32,
+    pub mean_constraints_final: f32,
 }
 
 pub struct WorldResult {
@@ -981,6 +985,9 @@ impl Sim {
                 100.0,
             );
             c.legitimacy = clampf(52.0 + (civ_rng.normal() as f32) * 6.0, 20.0, 90.0);
+            // C: 初始参与/约束低，由文化开放/记忆轻微决定（不额外抽随机数，便于 C on/off 对照）
+            c.participation = clampf(8.0 + 0.18 * culture[T_CURIOSITY] + 0.06 * culture[T_INGROUP], 0.0, 100.0);
+            c.constraints = clampf(5.0 + 0.12 * culture[T_MEMORY] + 0.06 * culture[T_PURITY], 0.0, 100.0);
             c.inequality = clampf(
                 0.4 * culture[T_HOARD] + 0.3 * c.hierarchy + 0.3 * 35.0,
                 0.0,
@@ -1813,6 +1820,8 @@ impl Sim {
         let mean_loyalty = alive.iter().map(|c| c.mean_loyalty).sum::<f32>() / n;
         let mean_info_flow = alive.iter().map(|c| c.info_flow).sum::<f32>() / n;
         let mean_education = alive.iter().map(|c| c.education).sum::<f32>() / n;
+        let mean_participation = alive.iter().map(|c| c.participation).sum::<f32>() / n;
+        let mean_constraints = alive.iter().map(|c| c.constraints).sum::<f32>() / n;
         let mut comm_sum = 0f64;
         let mut comm_pairs = 0u32;
         let alive_idx: Vec<usize> = self.civs.iter().enumerate().filter(|(_, c)| c.alive).map(|(i, _)| i).collect();
@@ -1869,6 +1878,8 @@ impl Sim {
             mean_loyalty,
             mean_info_flow,
             mean_education,
+            mean_participation,
+            mean_constraints,
             inventions_year: self.inventions_this_year,
             inventions_cum: self.inventions_total,
         };
@@ -1989,6 +2000,10 @@ impl Sim {
             lang_extinct: self.langs_extinct,
             inventions_total: self.inventions_total,
             mean_education_final: alive.iter().map(|c| c.education).sum::<f32>()
+                / (alive.len().max(1) as f32),
+            mean_participation_final: alive.iter().map(|c| c.participation).sum::<f32>()
+                / (alive.len().max(1) as f32),
+            mean_constraints_final: alive.iter().map(|c| c.constraints).sum::<f32>()
                 / (alive.len().max(1) as f32),
         };
         let final_pop = self.people.len() as u32;
@@ -2473,6 +2488,37 @@ impl Sim {
             civ.openness = lerp(civ.openness, target_open, 0.08);
             civ.centralization = lerp(civ.centralization, target_cent, 0.06);
 
+            // C: 参与/约束两轴（慢变量；默认开启，--no-participation 关闭时保持初值/不反馈）
+            if self.rules.participation {
+                let wealth01 = (civ.mean_wealth * 3.0).clamp(0.0, 100.0);
+                // 参与：教育/信息/开放/合法性/财富推动；不平等/精英俘获/过高集权压制
+                let target_part = clampf(
+                    0.38 * civ.education
+                        + 0.24 * info
+                        + 0.14 * civ.openness
+                        + 0.10 * civ.legitimacy
+                        + 0.08 * wealth01
+                        - 0.16 * civ.inequality
+                        - 0.10 * (civ.centralization - 50.0).max(0.0)
+                        - 0.10 * (civ.elite_share * 100.0),
+                    0.0,
+                    100.0,
+                );
+                civ.participation = lerp(civ.participation, target_part, 0.012);
+                // 约束：参与/教育/信息/合法性推动；精英俘获压制
+                let target_cons = clampf(
+                    0.35 * civ.participation
+                        + 0.25 * civ.education
+                        + 0.20 * info
+                        + 0.12 * civ.legitimacy
+                        + 0.08 * (civ.mean_belief - 50.0)
+                        - 0.15 * (civ.elite_share * 100.0),
+                    0.0,
+                    100.0,
+                );
+                civ.constraints = lerp(civ.constraints, target_cons, 0.010);
+            }
+
             // Babel penalty: a polity holding many tongues it cannot speak together
             let lang_pen = civ.lang_frac * (0.55 + 0.45 * (1.0 - civ.lang_comm)) * 22.0;
             let target_legit = 26.0
@@ -2484,6 +2530,11 @@ impl Sim {
                 + 0.10 * (civ.mean_belief - 50.0)
                 + 0.08 * (civ.mean_loyalty - 50.0)
                 + 0.06 * (civ.info_flow - 50.0)
+                + if self.rules.participation {
+                    0.10 * (civ.participation - 50.0) + 0.08 * (civ.constraints - 50.0)
+                } else {
+                    0.0
+                }
                 + if civ.at_war { 0.0 } else { 4.0 }
                 - lang_pen;
             civ.legitimacy = lerp(civ.legitimacy, clampf(target_legit, 0.0, 100.0), 0.07);
@@ -2498,6 +2549,12 @@ impl Sim {
                 100.0 - civ.trait_std * 2.4 + info * 0.25 + 10.0 * (1.0 - mean[T_XENO] / 100.0)
                     + 0.06 * (civ.mean_loyalty - 50.0)
                     + 0.04 * (civ.mean_belief - 50.0)
+                    + if self.rules.participation {
+                        0.05 * (civ.constraints - 50.0)
+                            - 0.05 * (civ.participation - 55.0).max(0.0) * (1.0 - civ.constraints / 100.0)
+                    } else {
+                        0.0
+                    }
                     - lang_pen,
                 0.0,
                 100.0,
@@ -2722,6 +2779,71 @@ impl Sim {
                             if age_now < 14 { "（以孩童之身被奉为圣童/神童，成年后才正式担任角色）" } else if age_now >= 60 { "（长者贤者，不改变长者身份）" } else { "" }
                         ),
                     ));
+                }
+            }
+
+            // C: 危机让步 / 镇压（合法性低或战时压力 → 让步或镇压；教育/信息/约束越高越可能让步）
+            if self.rules.participation && self.civs[c].pop > 180 {
+                // 危机触发：合法性低、战时压力、粮荒、或高不平等
+                let crisis = self.civs[c].legitimacy < 42.0
+                    || (self.civs[c].at_war && self.civs[c].legitimacy < 56.0)
+                    || self.civs[c].food_ratio < 0.80
+                    || self.civs[c].inequality > 60.0;
+                let p_crisis = if crisis {
+                    0.022 * self.rules.event_rate
+                } else {
+                    0.0
+                };
+                if self.rng.chance(p_crisis) {
+                    let edu = self.civs[c].education as f64;
+                    let inf = self.civs[c].tech[TECH_INFO] as f64;
+                    let con = self.civs[c].constraints as f64;
+                    let part = self.civs[c].participation as f64;
+                    let p_concede = (0.18 + 0.004 * edu + 0.004 * inf + 0.004 * con + 0.003 * part)
+                        .clamp(0.05, 0.85);
+                    if self.rng.chance(p_concede) {
+                        self.civs[c].participation = (self.civs[c].participation + 5.0).min(100.0);
+                        self.civs[c].constraints = (self.civs[c].constraints + 4.0).min(100.0);
+                        self.civs[c].legitimacy = (self.civs[c].legitimacy + 3.0).min(100.0);
+                        self.civs[c].stability = (self.civs[c].stability + 2.0).min(100.0);
+                        pending.push(ev(
+                            y,
+                            "concession",
+                            4,
+                            false,
+                            Some(c as u16),
+                            None,
+                            None,
+                            None,
+                            format!(
+                                "{cname} 在危机中作出让步：参与/约束上升（参与 {:.0}→{:.0}，约束 {:.0}→{:.0}），合法性回升",
+                                part,
+                                self.civs[c].participation,
+                                con,
+                                self.civs[c].constraints
+                            ),
+                        ));
+                    } else {
+                        self.civs[c].participation = (self.civs[c].participation - 3.0).max(0.0);
+                        self.civs[c].constraints = (self.civs[c].constraints - 1.5).max(0.0);
+                        self.civs[c].legitimacy = (self.civs[c].legitimacy - 2.0).max(0.0);
+                        self.civs[c].stability = (self.civs[c].stability - 3.0).max(0.0);
+                        pending.push(ev(
+                            y,
+                            "repression",
+                            4,
+                            false,
+                            Some(c as u16),
+                            None,
+                            None,
+                            None,
+                            format!(
+                                "{cname} 在危机中选择镇压：参与下降（{:.0}→{:.0}），约束略降，起义/分裂风险上升",
+                                part,
+                                self.civs[c].participation
+                            ),
+                        ));
+                    }
                 }
             }
 
@@ -3524,6 +3646,13 @@ impl Sim {
                 + civ.lang_frac * (1.0 - civ.lang_comm) * 0.8
                 + ((55.0 - civ.mean_loyalty).max(0.0) / 55.0) * 0.6
                 + ((50.0 - civ.info_flow).max(0.0) / 50.0) * 0.35
+                + if self.rules.participation {
+                    // C: 高参与但低约束 → 民粹/分裂风险；高约束压低分裂风险
+                    0.22 * (civ.participation - 55.0).max(0.0) / 45.0 * (1.0 - civ.constraints / 100.0)
+                        - 0.12 * (civ.constraints - 50.0).max(0.0) / 50.0
+                } else {
+                    0.0
+                }
                 + if civ.legitimacy < 42.0 { 0.35 } else { 0.0 };
             let p = self.rules.fission_rate * (0.35 + risk as f64) * self.rules.event_rate;
             if self.rng.chance(p) {
@@ -3652,6 +3781,8 @@ impl Sim {
             + 0.16 * (100.0 - nc.culture[T_PURITY])
             + 0.14 * (100.0 - nc.culture[T_RISK]);
         nc.centralization = 34.0;
+        nc.participation = parent_c.participation * 0.85;
+        nc.constraints = parent_c.constraints * 0.85;
         nc.inequality = parent_c.inequality * 0.9;
         nc.cohesion = 55.0;
         nc.elite_share = 0.12;

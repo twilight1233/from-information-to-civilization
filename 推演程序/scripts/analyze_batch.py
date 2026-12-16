@@ -62,6 +62,10 @@ def main():
             alive_n=len(alive), pop_total=pop_total, **fvals,
             inventions=int(r.get('inventions_total', 0) or 0),
             mean_education=num(r.get('mean_education_final', 0) or last.get('mean_education', 0)),
+            mean_participation=num(r.get('mean_participation_final', 0) or last.get('mean_participation', 0)),
+            mean_constraints=num(r.get('mean_constraints_final', 0) or last.get('mean_constraints', 0)),
+            rep_share=reg_pop.get('代议制',0)/pop_total,
+            bureau_share=reg_pop.get('官僚制',0)/pop_total,
         ))
     report = []
     A = report.append
@@ -86,6 +90,8 @@ def main():
         ('mean_belief', '终局均值 belief'), ('mean_loyalty', '终局均值 loyalty'),
         ('mean_info_flow', '终局均值 info_flow'),
         ('mean_education', '终局均值 education'), ('inventions', '发明事件总数'),
+        ('mean_participation', '终局均值 participation'), ('mean_constraints', '终局均值 constraints'),
+        ('rep_share', '代议制人口占比'), ('bureau_share', '官僚制人口占比'),
     ]
     A("## 一、分布（结构是否稳定）\n")
     A("| 指标 | 均值 | P10 | 中位数 | P90 | 最小 | 最大 |")
@@ -105,6 +111,7 @@ def main():
     t8s = [w['first_tech8'] for w in W if w['first_tech8']]
     A(f"- **科技越过 8 级**：终局 tech_max≥8 的世界 {cnt(lambda w: w['tech_max']>=8)}/{n}；>8 的 {cnt(lambda w: w['tech_max']>8)}/{n}；首次到达 8 的年份中位数 {fmt(statistics.median(t8s)) if t8s else '—'}。")
     A(f"- **终局官僚制主导**：终局人口中官僚制占比 ≥90% 的世界 {cnt(lambda w: w['reg_pop'].get('官僚制',0)/w['pop_total']>=.9)}/{n}；≥50% 的 {cnt(lambda w: w['reg_pop'].get('官僚制',0)/w['pop_total']>=.5)}/{n}。")
+    A(f"- **终局代议制主导（C）**：终局人口中代议制占比 ≥90% 的世界 {cnt(lambda w: w['reg_pop'].get('代议制',0)/w['pop_total']>=.9)}/{n}；≥50% 的 {cnt(lambda w: w['reg_pop'].get('代议制',0)/w['pop_total']>=.5)}/{n}；中位占比 {fmt(statistics.median([w['reg_pop'].get('代议制',0)/w['pop_total'] for w in W]))}。")
     A(f"- **议事制终局残余**：终局议事制人口占比 <5% 的世界 {cnt(lambda w: w['reg_pop'].get('议事制',0)/w['pop_total']<.05)}/{n}；中位占比 {fmt(statistics.median([w['reg_pop'].get('议事制',0)/w['pop_total'] for w in W]))}。")
     A(f"- **语言灭绝**：终局语言灭绝数中位数 {fmt(statistics.median([w['lang_extinct'] for w in W]))}（range {min(w['lang_extinct'] for w in W)}–{max(w['lang_extinct'] for w in W)}）；终局存活语言中位数 {fmt(statistics.median([w['langs_final'] for w in W]))}。")
     A(f"- **通用语**：终局有通用语的世界 {cnt(lambda w: bool(w['lingua_franca']))}/{n}；平均互懂度中位数 {fmt(statistics.median([w['lang_mean_comm'] for w in W]))}。")
@@ -118,20 +125,21 @@ def main():
     A(f"- **互懂度最低值**：{fmt(min(w['min_comm'] for w in W))}–{fmt(max(w['min_comm'] for w in W))}；**语言灭绝数**：{min(w['lang_extinct'] for w in W)}–{max(w['lang_extinct'] for w in W)}。")
     A(f"- **F 字段（终局均值）**：skill {fmt(statistics.median([w['mean_skill'] for w in W]))}、wealth {fmt(statistics.median([w['mean_wealth'] for w in W]))}、belief {fmt(statistics.median([w['mean_belief'] for w in W]))}、loyalty {fmt(statistics.median([w['mean_loyalty'] for w in W]))}、info_flow {fmt(statistics.median([w['mean_info_flow'] for w in W]))}（中位数）。")
     A(f"- **E 字段**：终局教育均值中位 {fmt(statistics.median([w['mean_education'] for w in W]))}/100；发明事件中位 {fmt(statistics.median([w['inventions'] for w in W]))} 次；科技最高等级中位 {fmt(statistics.median([w['tech_max'] for w in W]))}（无 8 级上限；>8 的世界 {cnt(lambda w: w['tech_max']>8)}/{n}）。")
+    A(f"- **C 字段**：终局 participation 中位 {fmt(statistics.median([w['mean_participation'] for w in W]))}/100；constraints 中位 {fmt(statistics.median([w['mean_constraints'] for w in W]))}/100；代议制人口占比中位 {fmt(statistics.median([w['rep_share'] for w in W]))}；官僚制人口占比中位 {fmt(statistics.median([w['bureau_share'] for w in W]))}。")
     A("")
     A("## 三、逐世界明细\n")
-    A("| world | 终局政体 | 最大政体 | 最大占比 | 统一 | 战/吞/分 | tech8年 | 终局语言/灭绝 | 通用语 | 互懂度min | 终局官僚% | 终局议事% | 饥荒% | 终局人口 | skill/wealth/belief/loyalty/info |")
-    A("|---:|---|---|---:|---:|---|---:|---|---|---:|---:|---:|---:|---:|---|")
+    A("| world | 终局政体 | 最大政体 | 最大占比 | 统一 | 战/吞/分 | tech8年 | 终局语言/灭绝 | 通用语 | 互懂度min | 终局官僚% | 终局代议% | 终局议事% | 饥荒% | 终局人口 | skill/wealth/belief/loyalty/info |")
+    A("|---:|---|---|---:|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---|")
     for w in W:
-        A("| {world} | {fc} | {lc} | {ls:.0%} | {u} | {wa}/{an}/{fi} | {t8} | {lf}/{le} | {lfa} | {mc:.2f} | {b:.0%} | {z:.0%} | {fs:.0%} | {fp} | {sk:.1f}/{w:.1f}/{be:.1f}/{lo:.1f}/{inf:.0f} |".format(
+        A("| {world} | {fc} | {lc} | {ls:.0%} | {u} | {wa}/{an}/{fi} | {t8} | {lf}/{le} | {lfa} | {mc:.2f} | {b:.0%} | {rp:.0%} | {z:.0%} | {fs:.0%} | {fp} | {sk:.1f}/{w:.1f}/{be:.1f}/{lo:.1f}/{inf:.0f} |".format(
             world=w['world'], fc=w['final_civs'], lc=w['largest_civ'], ls=w['largest_share'], u=w['unifications'],
             wa=w['wars'], an=w['annex'], fi=w['fissions'], t8=w['first_tech8'] if w['first_tech8'] else '—',
             lf=w['langs_final'], le=w['lang_extinct'], lfa=w['lingua_franca'] or '—', mc=w['min_comm'],
-            b=w['reg_pop'].get('官僚制',0)/w['pop_total'], z=w['reg_pop'].get('议事制',0)/w['pop_total'], fs=w['famine_share'], fp=w['final_pop'],
+            b=w['reg_pop'].get('官僚制',0)/w['pop_total'], rp=w['reg_pop'].get('代议制',0)/w['pop_total'], z=w['reg_pop'].get('议事制',0)/w['pop_total'], fs=w['famine_share'], fp=w['final_pop'],
             sk=w['mean_skill'], w=w['mean_wealth'], be=w['mean_belief'], lo=w['mean_loyalty'], inf=w['mean_info_flow']))
     A("")
     A("## 四、终局政体构成（跨世界汇总）\n")
-    regs = ['官僚制','君主制','议事制','神权制','贵族制','酋长制','长老制']
+    regs = ['代议制','官僚制','君主制','议事制','神权制','贵族制','酋长制','长老制']
     A("| 政体 | 世界数(有存活人口) | 平均人口占比 | 中位人口占比 | 平均政体个数 |")
     A("|---|---:|---:|---:|---:|")
     for rg in regs:

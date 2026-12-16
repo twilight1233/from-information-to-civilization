@@ -231,3 +231,18 @@ out/<run>/
 - **随机发明**：`Sim.inv_rng = derive(master,"invention",world,0)` 独立流；每政体年 `p = invention_rate × edu × curiosity × pop × event_rate`（默认 0.008）；领域权重 = 基础 0.12 + 需求项（粮食压力、战争、语言异质、疫病、探索、领土/内群等）；用 `inv_rng` 加权抽样；研究注入 = 下一级成本 × (0.12–0.52 均匀 + 10% 概率 0.5–1.3 重尾)；合法性 +1.5；事件 `invention`；计数器 `inventions_total/this_year`；`--no-invention` 可关，`--invention-rate` 可调。
 - 与 F 的接口：`skill/wealth` 影响教育目标与发明概率；`belief/loyalty` 继续影响合法性；`info_flow` 影响合法/分裂；教育未来进 C 的参与诉求。
 - 观测：`mean_education, inventions_year, inventions_cum`（stats）；`inventions_total, mean_education_final`（summary）；`form_code.education`。
+
+---
+
+## 14. C1：参与/约束（v0.3.0，2026-12-16 晚）
+
+> 对应书稿 C（参与/分权）；默认开启，`--no-participation` 关闭做消融。种子 `沉默的星期四在夜里吃掉了柜子`；旧 v0.2.x 结果仍保留。
+
+- **两轴**：`participations`（参与/发言权）与 `constraints`（对统治者约束/分权），0–100；与 `openness`（文化开放）、`centralization`（集权）分开。
+- **目标**：`part` ← 0.38·edu + 0.24·info + 0.14·openness + 0.10·legit + 0.08·(wealth·3 cap) − 0.16·ineq − 0.10·max(cent−50,0) − 0.10·elite%；`cons` ← 0.35·part + 0.25·edu + 0.20·info + 0.12·legit + 0.08·(belief−50) − 0.15·elite%；lerp 0.012 / 0.010。
+- **反馈**：合法性 +0.10·(part−50)+0.08·(cons−50)；凝聚 +0.05·(cons−50) − 0.05·max(part−55,0)·(1−cons/100)；分裂风险 +0.22·max(part−55,0)/45·(1−cons/100) − 0.12·max(cons−50,0)/50。
+- **政体**：`part≥60 && cons≥55` → 代议制（可与层级组合，如 `帝国 · 代议制`）；议事制允许由参与触发；保留官僚/君主/神权/贵族。
+- **危机让步/镇压**：`legit<42` 或 `(at_war && legit<56)` 或 `food<0.80` 或 `ineq>60`，年概率 0.022；让步概率 `0.18+0.004·edu+0.004·info+0.004·cons+0.003·part`（0.05–0.85）；让步 +5 part/+4 cons/+3 legit/+2 stab；镇压 −3 part/−1.5 cons/−2 legit/−3 stab；事件 `concession`/`repression`。
+- **观测**：`stats.csv` 加 `mean_participation, mean_constraints`；`summary.csv` 加 `mean_participation_final, mean_constraints_final`；`form_code` 加两轴；`analyze_batch.py` 支持 C 指标。
+- **8×3000 pilot（新种子）**：C 开代议制人口占比中位 0.998（8/8 ≥90%），C 关官僚制 0.996（8/8 ≥90%）；part/cons 73.9/75.9 vs 20.8/14.7；C 开最大政体占比 0.934 vs 0.657、饥荒占比 0.608 vs 0.513、教育 72.96 vs 83.74。
+- **解释边界**：C1 是机制存在性测试；目标函数把教育/信息直接接到参与，接近“把结论写进规则”；C 开/关非同种子 CRN（危机事件消费主 RNG）；C2 需政治科技/精英反扑/规模/危机条件化/敏感性；详见根目录 `04-实验与验证.md` §8 与 `实验日志.md`。

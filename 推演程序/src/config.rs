@@ -56,6 +56,8 @@ pub struct Rules {
     pub invention: bool,
     /// E：每个政体每年发明事件的基础概率（再乘教育/好奇/人口/事件倍率）
     pub invention_rate: f64,
+    /// C：是否启用参与/约束（participation/constraints）与危机让步；默认开启
+    pub participation: bool,
 }
 
 impl Default for Rules {
@@ -86,6 +88,7 @@ impl Default for Rules {
             lang_shift: 0.0025,
             invention: true,
             invention_rate: 0.008,
+            participation: true,
         }
     }
 }
