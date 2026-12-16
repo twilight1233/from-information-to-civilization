@@ -181,6 +181,11 @@ pub struct Civ {
     pub participation: f32,
     /// C: 对统治者的约束/分权（0–100）
     pub constraints: f32,
+    /// C2: 倒车计数（精英反扑/强人政变）与再民主化计数
+    pub backslides: u16,
+    pub restorations: u16,
+    pub was_representative: bool,
+    pub last_backslide_year: u16,
     pub sacred: f32,
     pub inequality: f32,
     pub elite_share: f32,
@@ -244,6 +249,10 @@ impl Civ {
             openness: 50.0,
             participation: 15.0,
             constraints: 10.0,
+            backslides: 0,
+            restorations: 0,
+            was_representative: false,
+            last_backslide_year: 0,
             sacred: 50.0,
             inequality: 40.0,
             elite_share: 0.1,

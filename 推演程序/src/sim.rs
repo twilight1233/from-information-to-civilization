@@ -190,6 +190,10 @@ pub struct YearStat {
     pub mean_education: f32,
     pub mean_participation: f32,
     pub mean_constraints: f32,
+    pub backslides_year: u16,
+    pub backslides_cum: u16,
+    pub restorations_year: u16,
+    pub restorations_cum: u16,
     pub inventions_year: u32,
     pub inventions_cum: u32,
 }
@@ -280,6 +284,8 @@ pub struct WorldSummary {
     pub mean_education_final: f32,
     pub mean_participation_final: f32,
     pub mean_constraints_final: f32,
+    pub backslides_total: u16,
+    pub restorations_total: u16,
 }
 
 pub struct WorldResult {
@@ -341,6 +347,7 @@ struct Sim {
     langs_extinct: u16,
     babel_stage: u8,
     inv_rng: Rng,
+    c_rng: Rng,
     inventions_total: u32,
     inventions_this_year: u32,
     life: LifeSampler,
@@ -368,6 +375,10 @@ struct Sim {
     fissions: u16,
     unifications: u16,
     unified_year: Option<u16>,
+    backslides_total: u16,
+    restorations_total: u16,
+    backslides_this_year: u16,
+    restorations_this_year: u16,
     war_dead_this_year: u32,
     famine_dead_this_year: u32,
     epidemic_dead_this_year: u32,
@@ -1260,6 +1271,7 @@ impl Sim {
             langs_extinct: 0,
             babel_stage: 0,
             inv_rng: Rng::from_seed(&derive(master, "invention", world_idx, 0)),
+            c_rng: Rng::from_seed(&derive(master, "c", world_idx, 0)),
             inventions_total: 0,
             inventions_this_year: 0,
             life: LifeSampler::new(
@@ -1291,6 +1303,10 @@ impl Sim {
             fissions: 0,
             unifications: 0,
             unified_year: None,
+            backslides_total: 0,
+            restorations_total: 0,
+            backslides_this_year: 0,
+            restorations_this_year: 0,
             war_dead_this_year: 0,
             famine_dead_this_year: 0,
             epidemic_dead_this_year: 0,
@@ -1822,6 +1838,8 @@ impl Sim {
         let mean_education = alive.iter().map(|c| c.education).sum::<f32>() / n;
         let mean_participation = alive.iter().map(|c| c.participation).sum::<f32>() / n;
         let mean_constraints = alive.iter().map(|c| c.constraints).sum::<f32>() / n;
+        let backslides_this_year = self.backslides_this_year;
+        let restorations_this_year = self.restorations_this_year;
         let mut comm_sum = 0f64;
         let mut comm_pairs = 0u32;
         let alive_idx: Vec<usize> = self.civs.iter().enumerate().filter(|(_, c)| c.alive).map(|(i, _)| i).collect();
@@ -1880,6 +1898,10 @@ impl Sim {
             mean_education,
             mean_participation,
             mean_constraints,
+            backslides_year: backslides_this_year,
+            backslides_cum: self.backslides_total,
+            restorations_year: restorations_this_year,
+            restorations_cum: self.restorations_total,
             inventions_year: self.inventions_this_year,
             inventions_cum: self.inventions_total,
         };
@@ -2005,6 +2027,8 @@ impl Sim {
                 / (alive.len().max(1) as f32),
             mean_constraints_final: alive.iter().map(|c| c.constraints).sum::<f32>()
                 / (alive.len().max(1) as f32),
+            backslides_total: self.backslides_total,
+            restorations_total: self.restorations_total,
         };
         let final_pop = self.people.len() as u32;
         let life_data = if self.life.enabled {
@@ -2045,6 +2069,8 @@ impl Sim {
         self.epidemic_dead_this_year = 0;
         self.bithed_this_year = 0;
         self.died_this_year = 0;
+        self.backslides_this_year = 0;
+        self.restorations_this_year = 0;
         self.refresh_at_war();
         if self.rules.language {
             self.language_drift();
@@ -2517,6 +2543,30 @@ impl Sim {
                     100.0,
                 );
                 civ.constraints = lerp(civ.constraints, target_cons, 0.010);
+
+                // C2: 再民主化——曾经倒车、后来重新跨过代议制门槛的政体
+                let is_rep_now = civ.regime() == "代议制";
+                if is_rep_now && !civ.was_representative && civ.backslides > 0 {
+                    civ.restorations = civ.restorations.saturating_add(1);
+                    self.restorations_total = self.restorations_total.saturating_add(1);
+                    self.restorations_this_year = self.restorations_this_year.saturating_add(1);
+                    let cname = civ.name.clone();
+                    pending.push(ev(
+                        y,
+                        "restoration",
+                        4,
+                        false,
+                        Some(c as u16),
+                        None,
+                        None,
+                        None,
+                        format!(
+                            "{cname} 重新建立代议制：参与 {:.0}、约束 {:.0}，在倒车后再次跨过门槛",
+                            civ.participation, civ.constraints
+                        ),
+                    ));
+                }
+                civ.was_representative = is_rep_now;
             }
 
             // Babel penalty: a polity holding many tongues it cannot speak together
@@ -2794,14 +2844,14 @@ impl Sim {
                 } else {
                     0.0
                 };
-                if self.rng.chance(p_crisis) {
+                if self.c_rng.chance(p_crisis) {
                     let edu = self.civs[c].education as f64;
                     let inf = self.civs[c].tech[TECH_INFO] as f64;
                     let con = self.civs[c].constraints as f64;
                     let part = self.civs[c].participation as f64;
                     let p_concede = (0.18 + 0.004 * edu + 0.004 * inf + 0.004 * con + 0.003 * part)
                         .clamp(0.05, 0.85);
-                    if self.rng.chance(p_concede) {
+                    if self.c_rng.chance(p_concede) {
                         self.civs[c].participation = (self.civs[c].participation + 5.0).min(100.0);
                         self.civs[c].constraints = (self.civs[c].constraints + 4.0).min(100.0);
                         self.civs[c].legitimacy = (self.civs[c].legitimacy + 3.0).min(100.0);
@@ -2841,6 +2891,71 @@ impl Sim {
                                 "{cname} 在危机中选择镇压：参与下降（{:.0}→{:.0}），约束略降，起义/分裂风险上升",
                                 part,
                                 self.civs[c].participation
+                            ),
+                        ));
+                    }
+                }
+            }
+
+            // C2: 精英反扑 / 强人政变（倒车）——代议制/高参与政体在危机、 不平等、精英强时可能回滚
+            if self.rules.participation && self.rules.backslide {
+                let is_rep = self.civs[c].regime() == "代议制" || self.civs[c].was_representative;
+                let high_part = self.civs[c].participation >= 58.0 && self.civs[c].constraints >= 48.0;
+                let since = y.saturating_sub(self.civs[c].last_backslide_year);
+                if (is_rep || high_part) && self.civs[c].pop > 300 && since >= 40 {
+                    let elite = (self.civs[c].elite_share * 100.0) as f64;
+                    let ineq = self.civs[c].inequality as f64;
+                    let war = if self.civs[c].at_war { 1.0 } else { 0.0 };
+                    let food = if self.civs[c].food_ratio < 0.85 { 1.0 } else { 0.0 };
+                    let legit_low = if self.civs[c].legitimacy < 50.0 { 1.0 } else { 0.0 };
+                    let part = self.civs[c].participation as f64;
+                    let risk = 0.5
+                        + 0.04 * elite
+                        + 0.015 * ineq
+                        + 0.8 * war
+                        + 0.8 * food
+                        + 0.6 * legit_low
+                        + 0.006 * part;
+                    // 年概率：约 0.0002 * risk；高参与政体在危机/不平等下更可能倒车
+                    let p_back = 0.0002 * self.rules.event_rate * risk;
+                    if self.c_rng.chance(p_back) {
+                        let mode = if war > 0.0 || food > 0.0 || legit_low > 0.0 {
+                            "强人/军人以秩序为名"
+                        } else if elite >= 14.0 || ineq >= 45.0 {
+                            "寡头/精英反扑"
+                        } else {
+                            "议会内斗/民粹崩溃"
+                        };
+                        let dpart = 14.0 + 8.0 * self.c_rng.f64() as f32;
+                        let dcons = 10.0 + 8.0 * self.c_rng.f64() as f32;
+                        let dcent = 8.0 + 8.0 * self.c_rng.f64() as f32;
+                        let oldpart = self.civs[c].participation;
+                        let oldcons = self.civs[c].constraints;
+                        self.civs[c].participation = (self.civs[c].participation - dpart).max(0.0);
+                        self.civs[c].constraints = (self.civs[c].constraints - dcons).max(0.0);
+                        self.civs[c].centralization = (self.civs[c].centralization + dcent).min(100.0);
+                        self.civs[c].legitimacy = (self.civs[c].legitimacy - 5.0).max(0.0);
+                        self.civs[c].stability = (self.civs[c].stability - 5.0).max(0.0);
+                        self.civs[c].backslides = self.civs[c].backslides.saturating_add(1);
+                        self.civs[c].was_representative = false;
+                        self.civs[c].last_backslide_year = y;
+                        self.backslides_total = self.backslides_total.saturating_add(1);
+                        self.backslides_this_year = self.backslides_this_year.saturating_add(1);
+                        pending.push(ev(
+                            y,
+                            "backlash",
+                            5,
+                            false,
+                            Some(c as u16),
+                            None,
+                            None,
+                            None,
+                            format!(
+                                "{cname} 发生倒车（{mode}）：参与 {:.0}→{:.0}，约束 {:.0}→{:.0}，集权上升；代议制回退",
+                                oldpart,
+                                self.civs[c].participation,
+                                oldcons,
+                                self.civs[c].constraints
                             ),
                         ));
                     }
@@ -3783,6 +3898,10 @@ impl Sim {
         nc.centralization = 34.0;
         nc.participation = parent_c.participation * 0.85;
         nc.constraints = parent_c.constraints * 0.85;
+        nc.backslides = 0;
+        nc.restorations = 0;
+        nc.was_representative = false;
+        nc.last_backslide_year = 0;
         nc.inequality = parent_c.inequality * 0.9;
         nc.cohesion = 55.0;
         nc.elite_share = 0.12;

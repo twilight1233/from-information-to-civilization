@@ -246,3 +246,15 @@ out/<run>/
 - **观测**：`stats.csv` 加 `mean_participation, mean_constraints`；`summary.csv` 加 `mean_participation_final, mean_constraints_final`；`form_code` 加两轴；`analyze_batch.py` 支持 C 指标。
 - **8×3000 pilot（新种子）**：C 开代议制人口占比中位 0.998（8/8 ≥90%），C 关官僚制 0.996（8/8 ≥90%）；part/cons 73.9/75.9 vs 20.8/14.7；C 开最大政体占比 0.934 vs 0.657、饥荒占比 0.608 vs 0.513、教育 72.96 vs 83.74。
 - **解释边界**：C1 是机制存在性测试；目标函数把教育/信息直接接到参与，接近“把结论写进规则”；C 开/关非同种子 CRN（危机事件消费主 RNG）；C2 需政治科技/精英反扑/规模/危机条件化/敏感性；详见根目录 `04-实验与验证.md` §8 与 `实验日志.md`。
+
+
+---
+
+## 15. C2：倒车与再民主化（v0.4.0，2026-12-16 晚）
+
+- 目标：C1 是单向棘轮；C2 让“代议制倒车”由数值条件触发，并可再民主化；不是预设循环。
+- **backlash**：`regime()=="代议制" || was_representative || (part≥58 && cons≥48)`，`pop>300`，40 年冷却；`risk = 0.5+0.04*elite+0.015*ineq+0.8*war+0.8*food<0.85+0.6*legit<50+0.006*part`；年概率 `0.0002*event_rate*risk`；参与 −(14–22)、约束 −(10–18)、集权 +(8–16)、legit/stability −5；`backslides++`、`was_representative=false`。
+- **restoration**：`backslides>0` 且再次 `regime()=="代议制"` → `restorations++`；事件 `restoration`。
+- **`c_rng`**：derive(master,"c",world,0)；C 危机/倒车用它，不再消费主 RNG（同种子 C on/off 仍非严格 CRN）。
+- **消融**：`--no-backslide`（C1-only）；`--no-participation`（C 关）。
+- **8×3000**：C2 倒车中位 5（3–10）、再民主化 5.5（3–10）；C1-only 0/0；C2 终局 8/8 仍代议 99.8%——可逆倒车，未产生长期威权；C3 需 hysteresis/政治科技/成功政变锁定。详见根目录 `04` §9 与 `实验日志.md`。

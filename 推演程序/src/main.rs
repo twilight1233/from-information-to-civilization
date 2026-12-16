@@ -42,6 +42,7 @@ fn usage() -> String {
   --no-invention         关闭随机发明事件（仍保留无上限科技/教育；用于消融对照）
   --invention-rate <X>   随机发明基础概率（默认 0.008/政体年）
   --no-participation     C：关闭参与/约束与危机让步（默认开启；用于消融对照）
+  --no-backslide         C2：关闭精英反扑/强人政变与再民主化（只保留 C1 单向参与化；用于消融对照）
   --life-every <N>       每 N 个新生儿抽 1 个做完整一生采样（默认 10000；0 关闭抽样但仍做全量审计）
   --life-max <N>         每个特色世界的采样上限（默认 160）
   --no-life              不写个体一生采样/审计报告
@@ -84,6 +85,7 @@ struct Cli {
     no_invention: bool,
     invention_rate: Option<f64>,
     no_participation: bool,
+    no_backslide: bool,
     life_every: u64,
     life_max: usize,
     no_life: bool,
@@ -115,6 +117,7 @@ impl Default for Cli {
             no_invention: false,
             invention_rate: None,
             no_participation: false,
+            no_backslide: false,
             life_every: 10000,
             life_max: 160,
             no_life: false,
@@ -174,6 +177,7 @@ fn parse_args() -> Result<Cli, String> {
             "--no-language" => cli.no_language = true,
             "--no-invention" => cli.no_invention = true,
             "--no-participation" => cli.no_participation = true,
+            "--no-backslide" => cli.no_backslide = true,
             "--invention-rate" => cli.invention_rate = Some(next(&mut i)?.parse().map_err(|_| "invention-rate 需为数字")?),
             "--life-every" => cli.life_every = next(&mut i)?.parse().map_err(|_| "life-every 需为整数")?,
             "--life-max" => cli.life_max = next(&mut i)?.parse().map_err(|_| "life-max 需为整数")?,
@@ -235,6 +239,9 @@ fn real_main() -> Result<(), String> {
     }
     if cli.no_participation {
         rules.participation = false;
+    }
+    if cli.no_backslide {
+        rules.backslide = false;
     }
 
     // seed bytes

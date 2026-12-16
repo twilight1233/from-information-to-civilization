@@ -1,6 +1,6 @@
 # civsim v0.2 — 文明推演器
 
-> **当前版本：v0.3.0（2026-12-16 晚；C1 参与/约束）**。长跑/实验精选见仓库根 `results/` 与 `04-实验与验证.md`；旧 v0.1 展示局（600 年）与完整输出保留在本地 `out/`（不入库）。v0.2.x 新增：史书古国名 + 行政层级/政体两层命名、语言巴别塔、个体采样审计、F 字段接线、E 无上限科技/教育/随机发明。
+> **当前版本：v0.4.0（2026-12-16 晚；C2 倒车/再民主化）**。长跑/实验精选见仓库根 `results/` 与 `04-实验与验证.md`；旧 v0.1 展示局（600 年）与完整输出保留在本地 `out/`（不入库）。v0.2.x 新增：史书古国名 + 行政层级/政体两层命名、语言巴别塔、个体采样审计、F 字段接线、E 无上限科技/教育/随机发明。
 
 ## v0.1 原始说明（历史归档）
 
@@ -154,3 +154,14 @@ out/showcase/
 - **观测**：`stats.csv` 新增 `mean_education, inventions_year, inventions_cum`；`summary.csv` 新增 `inventions_total, mean_education_final`；`form_code` 带 `education`。
 - **消融**：`--no-invention` 关闭随机发明（教育/无上限科技仍在）；`--invention-rate <X>` 调基础概率。
 - 回归：1000 年单世界 6/6 审计 PASS；科技最高 10 级；教育 5→72；发明 47 次；详见 `04-实验与验证.md`、`results/experiments/E_8x3000y/`；回归与操作日志在本地（不入公开库）。
+
+
+---
+
+## v0.4.0：C2 倒车与再民主化（2026-12-16 晚）
+
+- 新增 `backlash`（精英反扑/强人政变/民粹崩溃）与 `restoration`（再民主化）；`--no-backslide` 关闭（只保留 C1 单向参与化）。
+- 倒车由数值条件触发：精英占比、不平等、战争、粮荒、低合法性、参与度；触发后参与/约束下降、集权上升、代议制回退；40 年冷却。
+- C 事件改用独立 `c_rng`（derive(master,"c",world,0)），减少对主 RNG 的扰动；仍非严格 CRN。
+- 统计加 `backslides_year/cum, restorations_year/cum`、summary 加 `backslides_total, restorations_total`；`analyze_batch.py` 支持。
+- 8×3000：C2 倒车中位 5（3–10）、再民主化 5.5（3–10）；C1-only 0/0；**但终局 8/8 仍回到代议制**——可逆倒车，未出现长期威权；C3 需 hysteresis/政治科技/成功政变锁定。详见根目录 `04` §9。

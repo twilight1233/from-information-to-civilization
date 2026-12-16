@@ -58,6 +58,8 @@ pub struct Rules {
     pub invention_rate: f64,
     /// C：是否启用参与/约束（participation/constraints）与危机让步；默认开启
     pub participation: bool,
+    /// C2：是否启用精英反扑/强人政变（backlash）与再民主化；默认开启
+    pub backslide: bool,
 }
 
 impl Default for Rules {
@@ -89,6 +91,7 @@ impl Default for Rules {
             invention: true,
             invention_rate: 0.008,
             participation: true,
+            backslide: true,
         }
     }
 }
