@@ -1,7 +1,7 @@
 # civsim — 文明推演器设计稿（v0.1）
 
 > 2026-12-16 · 与用户共同设计的第一版落地稿。用户洗澡期间先按此默认值开工；**待确认项**见 `QUESTIONS.md`。
-> 配套书稿项目：《从信息到文明》。四干 = 存续 / 区分 / 扩展 / 叙事。
+> 配套建模依据：`FOUNDATIONS.md`、`LITERATURE.md`（原书稿已下架到本地 `book-archive/`）。四干 = 存续 / 区分 / 扩展 / 叙事（桥假设）。
 
 ## 0. 一句话
 
@@ -236,7 +236,7 @@ out/<run>/
 
 ## 14. C1：参与/约束（v0.3.0，2026-12-16 晚）
 
-> 对应书稿 C（参与/分权）；默认开启，`--no-participation` 关闭做消融。种子 `沉默的星期四在夜里吃掉了柜子`；旧 v0.2.x 结果仍保留。
+> 对应建模 C1（参与/分权）；默认开启，`--no-participation` 关闭做消融。种子 `沉默的星期四在夜里吃掉了柜子`；旧 v0.2.x 结果仍保留。
 
 - **两轴**：`participations`（参与/发言权）与 `constraints`（对统治者约束/分权），0–100；与 `openness`（文化开放）、`centralization`（集权）分开。
 - **目标**：`part` ← 0.38·edu + 0.24·info + 0.14·openness + 0.10·legit + 0.08·(wealth·3 cap) − 0.16·ineq − 0.10·max(cent−50,0) − 0.10·elite%；`cons` ← 0.35·part + 0.25·edu + 0.20·info + 0.12·legit + 0.08·(belief−50) − 0.15·elite%；lerp 0.012 / 0.010。

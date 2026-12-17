@@ -31,12 +31,14 @@
 
 都在 `推演程序/out/t1_audit/world_000/`：
 
+0. **先看总览图**：`results/experiments/T1_baseline/figures/00_dashboard.png`（人口/科技/参与约束/IC-NC-navy/倒车/终局政体）；字段含义见 `SCHEMA.md`；
 1. **地图**：`maps/map_00_y3000.svg` → `map_10_y3243.svg` → `map_20_y3348.svg` → `map_34_y4000.svg`；浏览器打开，看疆域怎么合并/分裂；
 2. **总账**：`stats.csv`（人口、政体数、战争、联盟、科技、合法性、不平等、参与/约束、IC、NC、navy）；用表格软件看列；
 3. **事件**：`events.jsonl`，搜 `"kind":"backlash"`、`"annex"`、`"fission"`、`"alliance"`、`"famine"`；
 4. **一个普通人**：`life_stories.md`（160 个完整一生，含童年、角色、迁移、死亡）；异常审计在 `anomaly_report.md`（6/6 PASS）；
 5. **史官素材**：`chronicle_source.md`（按年/事件整理的摘要）；
-6. **终局**：`civs_final.csv`（30 个政体的终局/死亡/政体/人口）。
+6. **终局**：`civs_final.csv`（30 个政体的终局/死亡/政体/人口）；
+7. **出图**：`python3 scripts/plot_world.py out/t1_audit/world_000` 会把上面这些直接画成 `figures/*.png`（不需要 LLM 史官；当前样例图在 `results/experiments/T1_baseline/figures/`）。
 
 ## 5. 想自己跑
 

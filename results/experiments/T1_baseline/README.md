@@ -32,3 +32,10 @@
 
 - 这是 **C4.1 的基线**；world_000：30→7 政体；135 战、39 吞并、16 分裂、0 统一；战争死 500,942、饥荒死 616,411、瘟疫死 30,762；科技 10。
 - 重复性 PASS 只说明“确定性”；**不说明机制有效**。下一步：CRN（拆 RNG 流）→ 预注册 → 消融矩阵 → 多 seed/敏感性。
+
+
+## 4. 可视化（不依赖 LLM 史官）
+
+- 图：`figures/00_dashboard.png`、`01_overview.png`、`02_institutions.png`、`03_conflict_backslide.png`、`04_final_regimes.png`、`05_event_heatmap.png`、`06_language.png`、`07_final_civs.png`；
+- 生成：`cd 推演程序 && python3 scripts/plot_world.py out/t1_audit/world_000 --out ../results/experiments/T1_baseline/figures`；
+- 字段含义：`SCHEMA.md`；多世界对比：`results/experiments/C41_mature_8x1000y/figures/batch_overview.png`（`scripts/plot_batch.py`）。

@@ -194,3 +194,20 @@ out/showcase/
 - `navy` 按 `sqrt(pop/20000)` 封顶（54 人岛国不再是 39 分海军）；`naval_reach` 允许海战/登陆；微型政体（pop<120 或 cells≤3、无盟友、强邻可达）每年 15% 被收编；`--no-absorption` 消融。
 - C4.1 8×1000：活到终局 56 政体；代议 99.2%/非代议 0.8%；邢在 5 个世界出现，4 个被吞（w2 鲁、w3 薛、w6 蔡、w7 曹），w5 长成 78,753 人大国；w3 赵 280,053 代议制；统一仍 0。
 - 旧 world_003 “赵官僚帝国”是 C4 冻结版解读；C4.1 已失效。修复有效但宏观副作用大，下一步做 CRN/可复现/预注册/消融/敏感性，见 `10-验证与证明计划.md`。
+
+
+---
+
+## 数据字典与可视化（2026-12-18）
+
+- 字段/事件/单位见仓库根 [`SCHEMA.md`](../SCHEMA.md) 与 [`schema.csv`](../schema.csv)；
+- 单世界画图：
+  ```bash
+  python3 scripts/plot_world.py out/t1_audit/world_000 --out ../results/experiments/T1_baseline/figures
+  ```
+  输出 `00_dashboard.png`、`01_overview.png`、`02_institutions.png`、`03_conflict_backslide.png`、`04_final_regimes.png`、`05_event_heatmap.png`、`06_language.png`、`07_final_civs.png`；
+- 多世界对比：
+  ```bash
+  python3 scripts/plot_batch.py out/batch8_C41_events_1000 --out ../results/experiments/C41_mature_8x1000y/figures
+  ```
+- 依赖：`matplotlib`（本机 3.11.1）；**不依赖 LLM 史官**；`chronicle_source.md` 可选。

@@ -1,0 +1,161 @@
+file,field,type,unit_or_range,group,description,chart
+stats.csv,year,int,公元年,time,统计年份（start-year 起）,all
+stats.csv,pop,int,人,demography,总人口,01
+stats.csv,civs,int,个,demography,存活政体数,01
+stats.csv,wars,int,场,conflict,当年进行中的战争数,03
+stats.csv,alliances,int,对,conflict,当前联盟对数,03
+stats.csv,tech_max,float,级,tech,最高科技等级,01
+stats.csv,tech_mean,float,级,tech,六域平均科技等级,01
+stats.csv,mean_legitimacy,float,0-100,institutions,平均合法性,02
+stats.csv,mean_inequality,float,0-100,institutions,平均不平等,02
+stats.csv,mean_religiosity,float,0-100,culture,平均宗教性,02
+stats.csv,mean_curiosity,float,0-100,culture,平均好奇,02
+stats.csv,elite_share,float,0-1,institutions,精英（祭司/学者/贵族）人口占比,02
+stats.csv,top_pop,int,人,demography,最大政体人口,01
+stats.csv,top_civ,str,史书古国名,demography,最大政体名（借名，非现实）,01
+stats.csv,top_cells,int,格,demography,最大政体控制格数,01
+stats.csv,food_ratio_mean,float,0-1+,demography,平均粮食满足率（<0.85 危机）,01
+stats.csv,birthed,int,人,demography,当年出生,all
+stats.csv,died,int,人,demography,当年死亡,all
+stats.csv,war_dead,int,人,demography,当年战争死亡,03
+stats.csv,famine_dead,int,人,demography,当年饥荒死亡,03
+stats.csv,epidemic_dead,int,人,demography,当年瘟疫死亡,03
+stats.csv,cumulative_war_dead,int,人,demography,累计战争死亡,03
+stats.csv,langs_alive,int,种,language,存活语言数,06
+stats.csv,lang_mean_comm,float,0-1,language,平均互懂度,06
+stats.csv,lang_babel_pairs,int,对,language,互懂度低于阈值的语言对,06
+stats.csv,lang_frac_mean,float,0-1,language,境内非主体语言人口占比均值,06
+stats.csv,lingua_franca,str,语言名,language,通用语（无则空）,06
+stats.csv,lang_extinct_cum,int,种,language,累计语言灭绝,06
+stats.csv,mean_skill,float,0-100,individual,平均技能,02
+stats.csv,mean_wealth,float,0-100,individual,平均财富（归一化）,02
+stats.csv,mean_belief,float,0-100,individual,平均信仰,02
+stats.csv,mean_loyalty,float,0-100,individual,平均忠诚,02
+stats.csv,mean_info_flow,float,0-100,institutions,信息流量（F）,02
+stats.csv,mean_education,float,0-100,institutions,平均教育/识字,02
+stats.csv,mean_participation,float,0-100,C1,平均参与（voice）,02
+stats.csv,mean_constraints,float,0-100,C1,平均约束/分权,02
+stats.csv,backslides_year,int,次,C2/C3,当年成功倒车次数,03
+stats.csv,backslides_cum,int,次,C2/C3,累计成功倒车（regime 真回退）,03
+stats.csv,restorations_year,int,次,C2/C3,当年再民主化次数,03
+stats.csv,restorations_cum,int,次,C2/C3,累计再民主化,03
+stats.csv,inventions_year,int,次,E,当年发明事件,01
+stats.csv,inventions_cum,int,次,E,累计发明事件,01
+stats.csv,backslides_failed_year,int,次,C2/C3,当年失败倒车（p_succ 未中/未跌破门槛）,03
+stats.csv,backslides_failed_cum,int,次,C2/C3,累计失败倒车,03
+stats.csv,mean_ic,float,0-100,C3,平均制度资本 IC,02
+stats.csv,mean_navy,float,0-100,C4,平均海军存量 navy,02
+stats.csv,mean_nc,float,0-100,C4,平均国家民族意识 NC,02
+summary.csv,world,int,世界编号,meta,世界索引（0 起）,-
+summary.csv,world_seed_hex,str,hex,meta,世界种子摘要,-
+summary.csv,initial_pop,int,人,demography,初始人口,-
+summary.csv,final_pop,int,人,demography,终局人口,-
+summary.csv,peak_pop,int,人,demography,历史峰值人口,-
+summary.csv,years_run,int,年,meta,实际运行年数,-
+summary.csv,initial_civs,int,个,demography,初始政体数,-
+summary.csv,final_civs,int,个,demography,终局政体数,-
+summary.csv,births,int,人,demography,累计出生,-
+summary.csv,deaths,int,人,demography,累计死亡,-
+summary.csv,war_deaths,int,人,demography,战争死亡,-
+summary.csv,famine_deaths,int,人,demography,饥荒死亡,-
+summary.csv,epidemic_deaths,int,人,demography,瘟疫死亡,-
+summary.csv,wars_started,int,场,conflict,累计宣战,-
+summary.csv,annexations,int,次,conflict,累计吞并/收编,-
+summary.csv,fissions,int,次,conflict,累计分裂,-
+summary.csv,unifications,int,次,conflict,统一次数,-
+summary.csv,tech_max,float,级,tech,最高科技,-
+summary.csv,tech_sum,float,级,tech,六域科技总和（终局存活政体）,-
+summary.csv,unified_year,int/空,年,conflict,统一年份（无则空）,-
+summary.csv,survivors,str,列表,demography,终局存活政体名,-
+summary.csv,largest_civ,str,名,demography,最大政体,-
+summary.csv,largest_pop,int,人,demography,最大政体人口,-
+summary.csv,largest_cells,int,格,demography,最大政体格数,-
+summary.csv,langs_final,int,种,language,终局存活语言数,-
+summary.csv,lang_mean_comm,float,0-1,language,终局平均互懂度,-
+summary.csv,lingua_franca,str,语言名,language,终局通用语（无则空）,-
+summary.csv,lang_extinct,int,种,language,累计语言灭绝,-
+summary.csv,inventions_total,int,次,E,累计发明事件,-
+summary.csv,mean_education_final,float,0-100,institutions,终局平均教育,-
+summary.csv,mean_participation_final,float,0-100,C1,终局平均参与,-
+summary.csv,mean_constraints_final,float,0-100,C1,终局平均约束,-
+summary.csv,backslides_total,int,次,C2/C3,累计成功倒车,-
+summary.csv,restorations_total,int,次,C2/C3,累计再民主化,-
+summary.csv,backslides_failed_total,int,次,C2/C3,累计失败倒车,-
+summary.csv,mean_ic_final,float,0-100,C3,终局平均 IC,-
+summary.csv,mean_navy_final,float,0-100,C4,终局平均 navy,-
+summary.csv,mean_nc_final,float,0-100,C4,终局平均 NC,-
+civs_final.csv,id,int,编号,meta,政体 id（0 起）,-
+civs_final.csv,name,str,史书古国名,meta,借名，非现实,-
+civs_final.csv,archetype,str,类型,meta,文化原型（如军国型/学者型）,-
+civs_final.csv,alive,bool,true/false,meta,终局是否存活,-
+civs_final.csv,founded,int,年,meta,建立年,-
+civs_final.csv,ended,int/空,年,meta,灭亡/被吞年份,-
+civs_final.csv,pop,int,人,demography,终局人口,04
+civs_final.csv,cells,int,格,demography,终局控制格数,04
+civs_final.csv,capital_x,int,格,meta,都邑 x,-
+civs_final.csv,capital_y,int,格,meta,都邑 y,-
+civs_final.csv,level,str,层级,regime,行政层级（游群…帝国）,04
+civs_final.csv,regime,str,政体,regime,政体标签（数值区域比喻）,04
+civs_final.csv,form,str,层级 · 政体,regime,展示用组合,-
+civs_final.csv,creed,str,名,culture,信条名,-
+civs_final.csv,stability,float,0-100,institutions,稳定度,04
+civs_final.csv,legitimacy,float,0-100,institutions,合法性,02
+civs_final.csv,inequality,float,0-100,institutions,不平等,02
+civs_final.csv,elite_share,float,0-1,institutions,精英占比,02
+civs_final.csv,cohesion,float,0-100,institutions,凝聚,02
+civs_final.csv,tech_agri,float,级,tech,农业科技,-
+civs_final.csv,tech_mil,float,级,tech,军事科技,-
+civs_final.csv,tech_info,float,级,tech,信息科技,-
+civs_final.csv,tech_admin,float,级,tech,治理科技,-
+civs_final.csv,tech_health,float,级,tech,医疗科技,-
+civs_final.csv,tech_nav,float,级,tech,交通/航海科技,-
+civs_final.csv,tech_max,float,级,tech,最高科技,04
+civs_final.csv,navy,float,0-100,C4,海军存量,04
+civs_final.csv,national_consciousness,float,0-100,C4,国家民族意识 NC,04
+civs_final.csv,coastal_share,float,0-1,C4,沿海领土占比,-
+civs_final.csv,wars_won,int,次,conflict,胜战次数,-
+civs_final.csv,wars_lost,int,次,conflict,败战次数,-
+civs_final.csv,fission_count,int,次,conflict,作为母体分裂次数,-
+civs_final.csv,color,int,0-255,meta,地图颜色索引,-
+civs_final.csv,form_code,json,JSON,meta,数值签名（level/regime/centralization/…/IC/navy/nc/参与/约束）,-
+civs_final.csv,trait_risk,float,0-100,culture,风险厌恶,-
+civs_final.csv,trait_hoard,float,0-100,culture,资源囤积,-
+civs_final.csv,trait_self,float,0-100,culture,自保优先,-
+civs_final.csv,trait_in_group,float,0-100,culture,内外边界,-
+civs_final.csv,trait_xeno,float,0-100,culture,排外强度,-
+civs_final.csv,trait_purity,float,0-100,culture,秩序纯洁,-
+civs_final.csv,trait_territory,float,0-100,culture,领土欲,-
+civs_final.csv,trait_fertility,float,0-100,culture,繁衍欲,-
+civs_final.csv,trait_curiosity,float,0-100,culture,好奇/求知,-
+civs_final.csv,trait_religiosity,float,0-100,culture,宗教性,-
+civs_final.csv,trait_zeal,float,0-100,culture,狂热,-
+civs_final.csv,trait_memory,float,0-100,culture,记忆/传统,-
+events.jsonl,kind=world_start,str,event,世界开端：政体/人口/陆地数,5,05
+events.jsonl,kind=famine,str,event,饥荒事件（粮食不足；饥饿死亡另计）,3-5,05
+events.jsonl,kind=drought,str,event,旱涝/歉收（harvest_mod<0.78）,2,05
+events.jsonl,kind=epidemic,str,event,瘟疫事件,3-4,05
+events.jsonl,kind=war_start,str,event,宣战,3-4,03
+events.jsonl,kind=battle,str,event,战斗：双方阵亡、失地格数,2-4,03
+events.jsonl,kind=peace,str,event,停战/割地,3,03
+events.jsonl,kind=annex,str,event,吞并/收编：疆域与人口并入,5,03
+events.jsonl,kind=fission,str,event,分裂：新政权从母体分出,4,03
+events.jsonl,kind=alliance,str,event,结盟（含相似度/语言互懂）,3,03
+events.jsonl,kind=alliance_end,str,event,盟约破裂,3,03
+events.jsonl,kind=alliance_join,str,event,盟约参战,3,03
+events.jsonl,kind=backlash,str,event,倒车成功（regime 真回退；类型：寡头/强人/神权/封建）,5,03
+events.jsonl,kind=backlash_failed,str,event,倒车失败（p_succ 未中/未跌破门槛）,3,03
+events.jsonl,kind=restoration,str,event,再民主化（成功倒车后重新跨过门槛）,4,03
+events.jsonl,kind=concession,str,event,危机让步（参与/约束上升）,3,05
+events.jsonl,kind=repression,str,event,危机镇压（参与/约束下降）,4,05
+events.jsonl,kind=religious_revival,str,event,宗教复兴（信仰/狂热上升）,3,05
+events.jsonl,kind=secularization,str,event,世俗化（信仰跌破阈值）,4,05
+events.jsonl,kind=tech,str,event,科技突破（某域升级）,3,05
+events.jsonl,kind=invention,str,event,随机发明（研究跃升）,3,05
+events.jsonl,kind=great_person,str,event,名人出现（圣童/战魁/智者等）,3,05
+events.jsonl,kind=language_shift,str,event,主体语言更替,4,05
+events.jsonl,kind=language_extinct,str,event,语言灭绝,4,05
+events.jsonl,kind=lingua_franca,str,event,通用语形成,4,05
+events.jsonl,kind=babel_milestone,str,event,巴别塔里程碑,3,05
+events.jsonl,kind=revolt,str,event,起义/叛乱,4,05
+events.jsonl,kind=unification,str,event,统一,5,05
+events.jsonl,kind=civ_extinct,str,event,政体灭绝,5,05

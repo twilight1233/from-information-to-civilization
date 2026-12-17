@@ -32,3 +32,8 @@ notes/来源故事-整理模板.md
 
 # private internal claims audit (until author approves)
 08-核心命题与内账.md
+book-archive/
+
+# python cache
+__pycache__/
+*.pyc
