@@ -26,6 +26,8 @@ pub struct Rules {
     pub navy: bool,
     /// C4: 国家民族意识存量（由个体忠诚/信仰/技能/信息/教育/语言统一维护；不维护衰减）
     pub identity: bool,
+    /// C4.1: 微型政体收编/保护国（pop<120 或 cells<=3，强邻可达且无盟友保护）
+    pub absorption: bool,
     /// Standard deviation of individual trait noise around parent+culture mean.
     pub person_sigma: f64,
     /// How strongly crowding suppresses births (0..1).
@@ -79,6 +81,7 @@ impl Default for Rules {
             climate_amp: 0.10,
             navy: true,
             identity: true,
+            absorption: true,
             person_sigma: 14.0,
             crowding_effect: 0.65,
             cell_cap_base: 30.0,

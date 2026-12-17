@@ -1466,6 +1466,28 @@ impl Sim {
         c.clamp(0.0, 1.0)
     }
 
+    /// C4.1: 海上可达性——双方沿海、有一方具备海军/航海技术、且都邑距离可及。
+    /// 用于海战宣战与微型政体收编；没有它，孤岛小国永远不可达。
+    fn naval_reach(&self, i: usize, j: usize) -> bool {
+        if !self.rules.navy {
+            return false;
+        }
+        let a = &self.civs[i];
+        let b = &self.civs[j];
+        if a.coastal_share < 0.02 || b.coastal_share < 0.02 {
+            return false;
+        }
+        let dx = a.capital.0 as f64 - b.capital.0 as f64;
+        let dy = a.capital.1 as f64 - b.capital.1 as f64;
+        let dist = (dx * dx + dy * dy).sqrt();
+        if dist > 60.0 {
+            return false;
+        }
+        let a_can = a.navy >= 18.0 && a.tech[TECH_NAV] >= 3.0;
+        let b_can = b.navy >= 18.0 && b.tech[TECH_NAV] >= 3.0;
+        a_can || b_can
+    }
+
     /// C4: 两政体“相似度”（0..1）：语言互懂、文化均值、国族意识、政体/层级。
     /// 用于结盟：相似度高 → 更容易结盟（且可在更低关系门槛下结盟）。
     fn similarity(&self, i: usize, j: usize) -> f64 {
@@ -2632,12 +2654,16 @@ impl Sim {
             // C4: 海军——由沿海领土占比/航海技术/信息/财富/技能维护的存量；不维护衰减；战争/粮荒额外损耗。
             if navy_on {
                 let nav_norm = (civ.tech[TECH_NAV] / 8.0).clamp(0.0, 1.0) * 100.0;
+                // C4.1: 海军不能脱离人口/港口规模——54 人的岛国不可能有 39 分海军；
+                // 容量系数 sqrt(pop/20000)，10 万人口≈1，54 人≈0.05。
+                let navy_cap = (civ.pop as f32 / 20_000.0).sqrt().clamp(0.05, 1.0);
                 let target_navy = clampf(
-                    0.35 * nav_norm
+                    (0.35 * nav_norm
                         + 0.30 * civ.coastal_share * 100.0
                         + 0.15 * civ.info_flow
                         + 0.10 * civ.mean_wealth
-                        + 0.10 * civ.mean_skill,
+                        + 0.10 * civ.mean_skill)
+                        * navy_cap,
                     0.0,
                     100.0,
                 );
@@ -3684,6 +3710,49 @@ impl Sim {
             !drop_alliances.contains(a) && !drop_alliances.contains(&(a.1, a.0))
         });
 
+        // C4.1: 微型政体收编/保护国——pop<120 或 cells<=3、无盟友保护、强邻可达（陆地接壤或海上可达）；
+        // 这是“顺手的事”：不再只能靠战争；大国也不必为 54 人小岛专门打一仗。
+        if self.rules.absorption {
+            let mut absorb: Vec<(usize, usize)> = Vec::new();
+            for b in 0..n {
+                if !self.civs[b].alive {
+                    continue;
+                }
+                let b_cells = self.count_cells(b as u16) as usize;
+                if self.civs[b].pop >= 120 && b_cells > 3 {
+                    continue;
+                }
+                let mut best: Option<(usize, u64)> = None;
+                for a in 0..n {
+                    if a == b || !self.civs[a].alive || self.at_war_pair(a, b) || self.is_allied(a, b) {
+                        continue;
+                    }
+                    if self.civs[a].pop < self.civs[b].pop.saturating_mul(10).max(1000) {
+                        continue;
+                    }
+                    let reach = self.border[a * MAX_CIVS + b] > 0 || self.naval_reach(a, b);
+                    if !reach {
+                        continue;
+                    }
+                    let score = self.civs[a].pop as u64;
+                    if best.map(|(_, s)| score > s).unwrap_or(true) {
+                        best = Some((a, score));
+                    }
+                }
+                if let Some((a, _)) = best {
+                    // 每年 15% 收编概率：通常几十年内完成；无强邻/无盟友则不发生
+                    if self.rng.chance(0.15 * self.rules.event_rate) {
+                        absorb.push((a, b));
+                    }
+                }
+            }
+            for (a, b) in absorb {
+                if self.civs[a].alive && self.civs[b].alive {
+                    self.annex(a, b, y, pending);
+                }
+            }
+        }
+
         // war declarations
         let mut declarations: Vec<(u16, u16, String)> = Vec::new();
         for i in 0..n {
@@ -3695,7 +3764,8 @@ impl Sim {
                     continue;
                 }
                 let border = self.border[i * MAX_CIVS + j];
-                if border == 0 {
+                let sea_reach = border == 0 && self.naval_reach(i, j);
+                if border == 0 && !sea_reach {
                     continue;
                 }
                 let a = &self.civs[i];
@@ -3726,7 +3796,7 @@ impl Sim {
                     * (0.45 + 1.2 * aggr)
                     * (1.0 + 1.6 * pressure)
                     * rmod
-                    * (1.0 + 0.02 * border as f64)
+                    * if sea_reach { 0.55 } else { 1.0 + 0.02 * border as f64 }
                     * (1.15 - 0.3 * comm);
                 if self.rng.chance(p) {
                     // aggressor: more aggressive / hungrier / stronger
