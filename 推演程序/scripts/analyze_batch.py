@@ -70,6 +70,8 @@ def main():
             backslides_failed=num(r.get('backslides_failed_total', 0) or 0),
             restorations=num(r.get('restorations_total', 0) or 0),
             mean_ic=num(r.get('mean_ic_final', 0) or 0),
+            mean_navy=num(r.get('mean_navy_final', 0) or 0),
+            mean_nc=num(r.get('mean_nc_final', 0) or 0),
             olig_share=reg_pop.get('寡头制',0)/pop_total,
         ))
     report = []
@@ -98,7 +100,7 @@ def main():
         ('mean_participation', '终局均值 participation'), ('mean_constraints', '终局均值 constraints'),
         ('rep_share', '代议制人口占比'), ('bureau_share', '官僚制人口占比'),
         ('backslides', '成功倒车次数'), ('backslides_failed', '失败倒车次数'), ('restorations', '再民主化次数'),
-        ('mean_ic', '终局均值 IC'), ('olig_share', '寡头制人口占比'),
+        ('mean_ic', '终局均值 IC'), ('mean_navy', '终局均值 navy'), ('mean_nc', '终局均值国族意识'), ('olig_share', '寡头制人口占比'),
     ]
     A("## 一、分布（结构是否稳定）\n")
     A("| 指标 | 均值 | P10 | 中位数 | P90 | 最小 | 最大 |")

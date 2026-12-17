@@ -44,6 +44,8 @@ fn usage() -> String {
   --no-participation     C：关闭参与/约束与危机让步（默认开启；用于消融对照）
   --no-backslide         C2/C3：关闭精英反扑/强人政变与再民主化（只保留 C1 单向参与化；用于消融对照）
   --start-year <N>       起始年份（默认 0；>=3000 时使用成熟起点：较高科技/教育/参与/约束/制度资本；建议配 --pop 100000）
+  --no-navy              关闭 C4 海军（存量/战力加成）
+  --no-identity          关闭 C4 国家民族意识（存量/稳定/分裂/结盟相似度）
   --life-every <N>       每 N 个新生儿抽 1 个做完整一生采样（默认 10000；0 关闭抽样但仍做全量审计）
   --life-max <N>         每个特色世界的采样上限（默认 160）
   --no-life              不写个体一生采样/审计报告
@@ -87,6 +89,8 @@ struct Cli {
     invention_rate: Option<f64>,
     no_participation: bool,
     no_backslide: bool,
+    no_navy: bool,
+    no_identity: bool,
     start_year: u16,
     life_every: u64,
     life_max: usize,
@@ -120,6 +124,8 @@ impl Default for Cli {
             invention_rate: None,
             no_participation: false,
             no_backslide: false,
+            no_navy: false,
+            no_identity: false,
             start_year: 0,
             life_every: 10000,
             life_max: 160,
@@ -181,6 +187,8 @@ fn parse_args() -> Result<Cli, String> {
             "--no-invention" => cli.no_invention = true,
             "--no-participation" => cli.no_participation = true,
             "--no-backslide" => cli.no_backslide = true,
+            "--no-navy" => cli.no_navy = true,
+            "--no-identity" => cli.no_identity = true,
             "--start-year" => cli.start_year = next(&mut i)?.parse().map_err(|_| "start-year 需为整数")?,
             "--invention-rate" => cli.invention_rate = Some(next(&mut i)?.parse().map_err(|_| "invention-rate 需为数字")?),
             "--life-every" => cli.life_every = next(&mut i)?.parse().map_err(|_| "life-every 需为整数")?,
@@ -246,6 +254,12 @@ fn real_main() -> Result<(), String> {
     }
     if cli.no_backslide {
         rules.backslide = false;
+    }
+    if cli.no_navy {
+        rules.navy = false;
+    }
+    if cli.no_identity {
+        rules.identity = false;
     }
     if cli.start_year > 0 {
         rules.start_year = cli.start_year;

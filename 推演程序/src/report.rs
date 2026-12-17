@@ -31,12 +31,12 @@ fn human(n: u32) -> String {
 
 pub fn write_stats_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
     let mut s = String::from(
-        "year,pop,civs,wars,alliances,tech_max,tech_mean,mean_legitimacy,mean_inequality,mean_religiosity,mean_curiosity,elite_share,top_pop,top_civ,top_cells,food_ratio_mean,birthed,died,war_dead,famine_dead,epidemic_dead,cumulative_war_dead,langs_alive,lang_mean_comm,lang_babel_pairs,lang_frac_mean,lingua_franca,lang_extinct_cum,mean_skill,mean_wealth,mean_belief,mean_loyalty,mean_info_flow,mean_education,mean_participation,mean_constraints,backslides_year,backslides_cum,restorations_year,restorations_cum,inventions_year,inventions_cum,backslides_failed_year,backslides_failed_cum,mean_ic\n",
+        "year,pop,civs,wars,alliances,tech_max,tech_mean,mean_legitimacy,mean_inequality,mean_religiosity,mean_curiosity,elite_share,top_pop,top_civ,top_cells,food_ratio_mean,birthed,died,war_dead,famine_dead,epidemic_dead,cumulative_war_dead,langs_alive,lang_mean_comm,lang_babel_pairs,lang_frac_mean,lingua_franca,lang_extinct_cum,mean_skill,mean_wealth,mean_belief,mean_loyalty,mean_info_flow,mean_education,mean_participation,mean_constraints,backslides_year,backslides_cum,restorations_year,restorations_cum,inventions_year,inventions_cum,backslides_failed_year,backslides_failed_cum,mean_ic,mean_navy,mean_nc\n",
     );
     for st in &res.stats {
         let _ = writeln!(
             s,
-            "{},{},{},{},{},{:.1},{:.2},{:.1},{:.1},{:.1},{:.1},{:.3},{},{},{},{:.3},{},{},{},{},{},{},{},{:.3},{},{:.3},{},{},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{},{},{},{},{},{},{},{},{:.1}",
+            "{},{},{},{},{},{:.1},{:.2},{:.1},{:.1},{:.1},{:.1},{:.3},{},{},{},{:.3},{},{},{},{},{},{},{},{:.3},{},{:.3},{},{},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{},{},{},{},{},{},{},{},{:.1},{:.1},{:.1}",
             st.year,
             st.pop,
             st.civs,
@@ -81,7 +81,9 @@ pub fn write_stats_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
             st.inventions_cum,
             st.backslides_failed_year,
             st.backslides_failed_cum,
-            st.mean_ic
+            st.mean_ic,
+            st.mean_navy,
+            st.mean_nc
         );
     }
     fs::write(dir.join("stats.csv"), s).map_err(|e| format!("write stats.csv: {e}"))
@@ -99,7 +101,7 @@ pub fn write_events_jsonl(res: &WorldResult, dir: &Path) -> Result<(), String> {
 
 pub fn write_civs_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
     let mut s = String::from(
-        "id,name,archetype,alive,founded,ended,pop,cells,capital_x,capital_y,level,regime,form,creed,stability,legitimacy,inequality,elite_share,cohesion,tech_agri,tech_mil,tech_info,tech_admin,tech_health,tech_nav,tech_max,wars_won,wars_lost,fission_count,color,form_code",
+        "id,name,archetype,alive,founded,ended,pop,cells,capital_x,capital_y,level,regime,form,creed,stability,legitimacy,inequality,elite_share,cohesion,tech_agri,tech_mil,tech_info,tech_admin,tech_health,tech_nav,tech_max,navy,national_consciousness,coastal_share,wars_won,wars_lost,fission_count,color,form_code",
     );
     for k in TRAIT_KEYS {
         let _ = write!(s, ",trait_{k}");
@@ -134,8 +136,8 @@ pub fn write_civs_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
         }
         let _ = write!(
             s,
-            ",{:.1},{},{},{},{}",
-            c.tech_max, c.wars_won, c.wars_lost, c.fission_count, c.color
+            ",{:.1},{:.1},{:.1},{:.1},{},{},{},{}",
+            c.tech_max, c.navy, c.national_consciousness, c.coastal_share, c.wars_won, c.wars_lost, c.fission_count, c.color
         );
         let _ = write!(s, ",{}", csv(&c.form_code));
         for t in 0..N_TRAITS {
@@ -148,12 +150,12 @@ pub fn write_civs_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
 
 pub fn write_summary_csv(out_root: &Path, summaries: &[WorldSummary]) -> Result<(), String> {
     let mut s = String::from(
-        "world,world_seed_hex,initial_pop,final_pop,peak_pop,years_run,initial_civs,final_civs,births,deaths,war_deaths,famine_deaths,epidemic_deaths,wars_started,annexations,fissions,unifications,tech_max,tech_sum,unified_year,survivors,largest_civ,largest_pop,largest_cells,langs_final,lang_mean_comm,lingua_franca,lang_extinct,inventions_total,mean_education_final,mean_participation_final,mean_constraints_final,backslides_total,restorations_total,backslides_failed_total,mean_ic_final\n",
+        "world,world_seed_hex,initial_pop,final_pop,peak_pop,years_run,initial_civs,final_civs,births,deaths,war_deaths,famine_deaths,epidemic_deaths,wars_started,annexations,fissions,unifications,tech_max,tech_sum,unified_year,survivors,largest_civ,largest_pop,largest_cells,langs_final,lang_mean_comm,lingua_franca,lang_extinct,inventions_total,mean_education_final,mean_participation_final,mean_constraints_final,backslides_total,restorations_total,backslides_failed_total,mean_ic_final,mean_navy_final,mean_nc_final\n",
     );
     for w in summaries {
         let _ = writeln!(
             s,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.1},{:.1},{},{},{},{},{},{},{:.3},{},{},{},{:.1},{:.1},{:.1},{},{},{},{:.1}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.1},{:.1},{},{},{},{},{},{},{:.3},{},{},{},{:.1},{:.1},{:.1},{},{},{},{:.1},{:.1},{:.1}",
             w.world,
             w.world_seed_hex,
             w.initial_pop,
@@ -189,7 +191,9 @@ pub fn write_summary_csv(out_root: &Path, summaries: &[WorldSummary]) -> Result<
             w.backslides_total,
             w.restorations_total,
             w.backslides_failed_total,
-            w.mean_ic_final
+            w.mean_ic_final,
+            w.mean_navy_final,
+            w.mean_nc_final
         );
     }
     fs::write(out_root.join("summary.csv"), s).map_err(|e| format!("write summary.csv: {e}"))
@@ -421,7 +425,7 @@ pub fn write_chronicle_source(res: &WorldResult, dir: &Path, map_files: &[String
     let _ = writeln!(md, "4. 地缘政治段落请引用地图文件与年份（如 `maps/map_03_y237.svg`）；写清谁打谁、为何打、得失如何。");
     let _ = writeln!(md, "5. 区分事实（事件流里有）与推断（你加的）；对数字保留量级，不要精确到个位显得像史实。");
     let _ = writeln!(md, "6. 篇幅建议 1500–3500 字；结构：世界总览 → 分期（按世纪或大事件）→ 关键行政主体兴衰 → 地缘与战争 → 信仰/技术/阶层线索 → 语言巴别塔 → 终局与未解问题。");
-    let _ = writeln!(md, "6b. 名字与政体：名号借用史书古国名（如秦、楚、齐），不代表真实历史；行政层级（游群/部落/部落联盟/酋邦/城邦/城邦联盟/王国/帝国）与政体（长老/议事/神权/贵族/君主/官僚）分开读，稳定性看数字与事件而不是名字。不要使用“民族/民族国家/民族意识”这类概念（本版未建模）。");
+    let _ = writeln!(md, "6b. 名字与政体：名号借用史书古国名（如秦、楚、齐），不代表真实历史；行政层级（游群/部落/部落联盟/酋邦/城邦/城邦联盟/王国/帝国）与政体（长老/议事/神权/贵族/君主/官僚/代议制/寡头制）分开读，稳定性看数字与事件而不是名字。C4 起建模“国家民族意识”（`national_consciousness`，0–100；由个体忠诚/信仰/技能/信息/教育/语言统一维护，不维护会衰减）与“海军”（`navy`，0–100；由沿海领土/航海技术/财富/信息维护，不维护会衰减）；不要把国族意识写成血统/本质论，也不要把“海军”写成现代海军。");
     let _ = writeln!(md, "6c. 语言：语言相似度→互懂度；文字/印刷/翻译提高有效沟通；通用语降低壁垒；征服产生多语帝国与巴别塔困境；语言会灭绝。请引用语言事件与 `stats.csv` 的语言列；不要把“语言”等同于“民族”。");
     let _ = writeln!(md, "6d. 个体：只有约 80 个采样对象有完整一生；普通人无名字。写人物时以 `life_stories.md` 与 `life_samples.jsonl` 为准，不要虚构未记录的童年细节。");
     let _ = writeln!(md, "6e. 科技/教育/发明（E）：科技不再有 8 级上限；8 级以上只有中性标签“领域能力 Lx”，不要当成真实历史发明名。`invention` 事件是需求驱动的随机突破（粮食压力→农业、战争→军事、语言杂→信息/治理、疫病→医疗等），文本只给领域+研究增量，具体“发明了什么”需你根据前后数字谨慎命名；`mean_education` / `inventions_cum` / 科技数值见 `stats.csv`。");

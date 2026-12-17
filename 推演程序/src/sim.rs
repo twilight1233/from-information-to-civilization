@@ -197,6 +197,8 @@ pub struct YearStat {
     pub restorations_year: u16,
     pub restorations_cum: u16,
     pub mean_ic: f32,
+    pub mean_navy: f32,
+    pub mean_nc: f32,
     pub inventions_year: u32,
     pub inventions_cum: u32,
 }
@@ -246,6 +248,9 @@ pub struct CivFinal {
     pub cohesion: f32,
     pub tech: [f32; N_TECH],
     pub tech_max: f32,
+    pub navy: f32,
+    pub national_consciousness: f32,
+    pub coastal_share: f32,
     pub wars_won: u16,
     pub wars_lost: u16,
     pub fission_count: u16,
@@ -291,6 +296,8 @@ pub struct WorldSummary {
     pub backslides_failed_total: u16,
     pub restorations_total: u16,
     pub mean_ic_final: f32,
+    pub mean_navy_final: f32,
+    pub mean_nc_final: f32,
 }
 
 pub struct WorldResult {
@@ -1011,6 +1018,12 @@ impl Sim {
                 0.0,
                 100.0,
             );
+            c.national_consciousness = clampf(
+                4.0 + 0.10 * culture[T_INGROUP] + 0.08 * culture[T_MEMORY],
+                0.0,
+                100.0,
+            );
+            c.navy = 0.0;
             // 成熟起点（--start-year >= 3000）：不是从原始社会重跑，而是从“有文字/官僚/教育/参与制度”的成熟态开始；
             // 初始人口建议 --pop 100000；海军/国家/民族意识暂不建模。
             if params.rules.start_year >= 3000 {
@@ -1025,6 +1038,8 @@ impl Sim {
                 c.centralization = clampf(55.0 + (civ_rng.normal() as f32) * 4.0, 35.0, 80.0);
                 c.elite_share = 0.12;
                 c.cohesion = 62.0;
+                c.navy = 22.0;
+                c.national_consciousness = 45.0;
                 c.food_store = 0.0;
                 c.food_ratio = 1.0;
             }
@@ -1451,6 +1466,29 @@ impl Sim {
         c.clamp(0.0, 1.0)
     }
 
+    /// C4: 两政体“相似度”（0..1）：语言互懂、文化均值、国族意识、政体/层级。
+    /// 用于结盟：相似度高 → 更容易结盟（且可在更低关系门槛下结盟）。
+    fn similarity(&self, i: usize, j: usize) -> f64 {
+        let a = &self.civs[i];
+        let b = &self.civs[j];
+        let comm = self.lang_comm(i, j) as f64;
+        let mut d = 0.0f64;
+        for t in 0..N_TRAITS {
+            d += (a.culture[t] - b.culture[t]).abs() as f64;
+        }
+        let culture_sim = (1.0 - d / (N_TRAITS as f64 * 100.0)).clamp(0.0, 1.0);
+        let nc_sim = (1.0 - (a.national_consciousness - b.national_consciousness).abs() as f64 / 100.0)
+            .clamp(0.0, 1.0);
+        let reg_sim = if a.regime() == b.regime() {
+            1.0
+        } else if a.polity_level() == b.polity_level() {
+            0.55
+        } else {
+            0.25
+        };
+        (0.40 * comm + 0.28 * culture_sim + 0.12 * nc_sim + 0.20 * reg_sim).clamp(0.0, 1.0)
+    }
+
     fn language_drift(&mut self) {
         let drift = self.rules.lang_drift;
         let n = self.langs.len();
@@ -1801,6 +1839,35 @@ impl Sim {
                 self.civs[c].mean_loyalty = (lsum[c] / cnt[c] as f64) as f32;
             }
         }
+        // C4: 沿海领土占比（海军的“实例数据”基础）——实际控制格中与海洋相邻的比例
+        let w = self.wmap.w;
+        let h = self.wmap.h;
+        let mut coast = vec![0u16; n];
+        let mut land = vec![0u16; n];
+        for yy in 0..h {
+            for xx in 0..w {
+                let i = yy * w + xx;
+                let o = self.wmap.owner[i];
+                if o == 0 || (o as usize) > n || self.wmap.terrain[i] == T_OCEAN {
+                    continue;
+                }
+                let c = o as usize - 1;
+                land[c] = land[c].saturating_add(1);
+                let mut is_coast = false;
+                if xx > 0 && self.wmap.terrain[i - 1] == T_OCEAN { is_coast = true; }
+                if xx + 1 < w && self.wmap.terrain[i + 1] == T_OCEAN { is_coast = true; }
+                if yy > 0 && self.wmap.terrain[i - w] == T_OCEAN { is_coast = true; }
+                if yy + 1 < h && self.wmap.terrain[i + w] == T_OCEAN { is_coast = true; }
+                if is_coast { coast[c] = coast[c].saturating_add(1); }
+            }
+        }
+        for c in 0..n {
+            if land[c] > 0 {
+                self.civs[c].coastal_share = coast[c] as f32 / land[c] as f32;
+            } else {
+                self.civs[c].coastal_share = 0.0;
+            }
+        }
     }
 
     fn make_snapshot(&self, year: u16, title: &str, notes: Vec<String>) -> MapSnapshot {
@@ -1874,6 +1941,8 @@ impl Sim {
         let backslides_failed_this_year = self.backslides_failed_this_year;
         let restorations_this_year = self.restorations_this_year;
         let mean_ic = alive.iter().map(|c| c.institutional_capital).sum::<f32>() / n;
+        let mean_navy = alive.iter().map(|c| c.navy).sum::<f32>() / n;
+        let mean_nc = alive.iter().map(|c| c.national_consciousness).sum::<f32>() / n;
         let mut comm_sum = 0f64;
         let mut comm_pairs = 0u32;
         let alive_idx: Vec<usize> = self.civs.iter().enumerate().filter(|(_, c)| c.alive).map(|(i, _)| i).collect();
@@ -1939,6 +2008,8 @@ impl Sim {
             restorations_year: restorations_this_year,
             restorations_cum: self.restorations_total,
             mean_ic,
+            mean_navy,
+            mean_nc,
             inventions_year: self.inventions_this_year,
             inventions_cum: self.inventions_total,
         };
@@ -2004,6 +2075,9 @@ impl Sim {
                 cohesion: c.cohesion,
                 tech: c.tech,
                 tech_max: c.tech_max(),
+                navy: c.navy,
+                national_consciousness: c.national_consciousness,
+                coastal_share: c.coastal_share,
                 wars_won: c.wars_won,
                 wars_lost: c.wars_lost,
                 fission_count: c.fission_count,
@@ -2070,6 +2144,10 @@ impl Sim {
             backslides_failed_total: self.backslides_failed_total,
             restorations_total: self.restorations_total,
             mean_ic_final: alive.iter().map(|c| c.institutional_capital).sum::<f32>()
+                / (alive.len().max(1) as f32),
+            mean_navy_final: alive.iter().map(|c| c.navy).sum::<f32>()
+                / (alive.len().max(1) as f32),
+            mean_nc_final: alive.iter().map(|c| c.national_consciousness).sum::<f32>()
                 / (alive.len().max(1) as f32),
         };
         let final_pop = self.people.len() as u32;
@@ -2523,8 +2601,54 @@ impl Sim {
                 clampf(info_now * 0.9 + ally_n0 * 5.0 + mean[T_CURIOSITY] * 0.2, 0.0, 100.0);
 
             let arch_stab = ARCHETYPES[self.civs[c].archetype as usize].stability;
+            let identity_on = self.rules.identity;
+            let navy_on = self.rules.navy;
             let civ = &mut self.civs[c];
             let food_pct = civ.food_ratio * 100.0;
+
+            // C4: 国家民族意识（NC）——由个体实例数据（loyalty/belief/skill/info/education/语言统一）维护的存量；
+            // 不维护会衰减；战争/粮荒额外损耗；不做血统/本质论。
+            if identity_on {
+                let lang_unity = (1.0 - 0.7 * civ.lang_frac) * (0.5 + 0.5 * civ.lang_comm);
+                let target_nc = clampf(
+                    0.30 * civ.mean_loyalty
+                        + 0.22 * civ.mean_belief
+                        + 0.16 * civ.info_flow
+                        + 0.10 * civ.education
+                        + 0.08 * civ.cohesion
+                        + 0.08 * (lang_unity * 100.0)
+                        + 0.06 * (100.0 - civ.inequality),
+                    0.0,
+                    100.0,
+                );
+                civ.national_consciousness = lerp(civ.national_consciousness, target_nc, 0.02);
+                civ.national_consciousness = (civ.national_consciousness - 0.12).max(0.0);
+                if civ.at_war || civ.food_ratio < 0.85 {
+                    civ.national_consciousness = (civ.national_consciousness - 0.35).max(0.0);
+                }
+            } else {
+                civ.national_consciousness = 0.0;
+            }
+            // C4: 海军——由沿海领土占比/航海技术/信息/财富/技能维护的存量；不维护衰减；战争/粮荒额外损耗。
+            if navy_on {
+                let nav_norm = (civ.tech[TECH_NAV] / 8.0).clamp(0.0, 1.0) * 100.0;
+                let target_navy = clampf(
+                    0.35 * nav_norm
+                        + 0.30 * civ.coastal_share * 100.0
+                        + 0.15 * civ.info_flow
+                        + 0.10 * civ.mean_wealth
+                        + 0.10 * civ.mean_skill,
+                    0.0,
+                    100.0,
+                );
+                civ.navy = lerp(civ.navy, target_navy, 0.012);
+                civ.navy = (civ.navy - 0.05).max(0.0);
+                if civ.at_war || civ.food_ratio < 0.85 {
+                    civ.navy = (civ.navy - 0.25).max(0.0);
+                }
+            } else {
+                civ.navy = 0.0;
+            }
 
             // culture drift + trend
             for t in 0..N_TRAITS {
@@ -2648,6 +2772,7 @@ impl Sim {
                 + 0.10 * (civ.mean_belief - 50.0)
                 + 0.08 * (civ.mean_loyalty - 50.0)
                 + 0.06 * (civ.info_flow - 50.0)
+                + if identity_on { 0.05 * (civ.national_consciousness - 50.0) } else { 0.0 }
                 + if self.rules.participation {
                     0.10 * (civ.participation - 50.0) + 0.08 * (civ.constraints - 50.0)
                 } else {
@@ -2667,6 +2792,7 @@ impl Sim {
                 100.0 - civ.trait_std * 2.4 + info * 0.25 + 10.0 * (1.0 - mean[T_XENO] / 100.0)
                     + 0.06 * (civ.mean_loyalty - 50.0)
                     + 0.04 * (civ.mean_belief - 50.0)
+                    + if identity_on { 0.07 * (civ.national_consciousness - 50.0) } else { 0.0 }
                     + if self.rules.participation {
                         0.05 * (civ.constraints - 50.0)
                             - 0.05 * (civ.participation - 55.0).max(0.0) * (1.0 - civ.constraints / 100.0)
@@ -2683,7 +2809,8 @@ impl Sim {
                 + 0.24 * civ.cohesion
                 + 0.14 * (100.0 - civ.inequality)
                 + 0.18 * arch_stab
-                + 0.10 * (100.0 - (civ.trait_std * 2.0).min(100.0));
+                + 0.10 * (100.0 - (civ.trait_std * 2.0).min(100.0))
+                + if identity_on { 0.12 * (civ.national_consciousness - 50.0) } else { 0.0 };
             civ.stability = lerp(civ.stability, clampf(target_stab, 0.0, 100.0), 0.06);
 
             // E: education stock (0-100): rises with information/administration/wealth/skill
@@ -3504,9 +3631,18 @@ impl Sim {
                 let r = self.rel(i, j);
                 let allied = self.is_allied(i, j);
                 let comm = self.lang_comm(i, j) as f64;
+                // C4: 相似度（语言/文化/国族意识/政体）越高，越容易结盟；高相似可降低关系门槛
+                let sim = self.similarity(i, j);
+                let rel_thr = if sim >= 0.65 { 25.0 } else { 40.0 };
+                let sim_mult = if sim >= 0.65 { 1.6 } else { 1.0 };
                 if !allied
-                    && r > 40.0
-                    && self.rng.chance(self.rules.alliance_rate * (0.5 + r as f64 / 100.0) * (0.4 + 0.6 * comm))
+                    && r > rel_thr
+                    && self.rng.chance(
+                        self.rules.alliance_rate
+                            * (0.5 + r as f64 / 100.0)
+                            * (0.35 + 0.65 * sim)
+                            * sim_mult,
+                    )
                 {
                     new_alliances.push((i as u16, j as u16));
                     pending.push(ev(
@@ -3519,8 +3655,8 @@ impl Sim {
                         None,
                         None,
                         format!(
-                            "{} 与 {} 缔结盟约（关系 {:.0}）",
-                            self.civs[i].name, self.civs[j].name, r
+                            "{} 与 {} 缔结盟约（关系 {:.0}，相似度 {:.2}，语言互懂 {:.2}）",
+                            self.civs[i].name, self.civs[j].name, r, sim, comm
                         ),
                     ));
                 } else if allied && r < 12.0 {
@@ -3729,7 +3865,9 @@ impl Sim {
         let tech_edge = 1.0 + 0.42 * mil;
         let pop_factor = (civ.pop as f64 / (civ.territory.max(1) as f64 * 25.0 + 1.0))
             .clamp(0.5, 1.8);
-        warriors * tech_edge * (0.55 + 0.45 * legit) * pop_factor
+        // C4: 海军存量加成战力（维护不好会衰减）
+        let navy = if self.rules.navy { civ.navy as f64 / 100.0 } else { 0.0 };
+        warriors * tech_edge * (0.55 + 0.45 * legit) * pop_factor * (1.0 + 0.35 * navy)
     }
 
     fn count_cells(&self, owner: u16) -> u16 {
@@ -3966,7 +4104,16 @@ impl Sim {
                 } else {
                     0.0
                 }
-                + if civ.legitimacy < 42.0 { 0.35 } else { 0.0 };
+                + if civ.legitimacy < 42.0 { 0.35 } else { 0.0 }
+                // C4: 稳定度太低 → 明显更容易分裂（阈值 + 连续项已有）
+                + if civ.stability < 35.0 { 0.80 } else if civ.stability < 45.0 { 0.35 } else { 0.0 }
+                // C4: 国族意识高 → 凝聚、压低分裂；低 → 放大分裂（不维护会衰减）
+                + if self.rules.identity {
+                    ((50.0 - civ.national_consciousness).max(0.0) / 50.0) * 0.35
+                        - ((civ.national_consciousness - 50.0).max(0.0) / 50.0) * 0.20
+                } else {
+                    0.0
+                };
             let p = self.rules.fission_rate * (0.35 + risk as f64) * self.rules.event_rate;
             if self.rng.chance(p) {
                 if self.split_civ(c, y, pending) {
@@ -4102,6 +4249,9 @@ impl Sim {
         nc.was_representative = false;
         nc.last_backslide_year = 0;
         nc.institutional_capital = parent_c.institutional_capital * 0.8;
+        nc.navy = parent_c.navy * 0.6;
+        nc.national_consciousness = parent_c.national_consciousness * 0.75;
+        nc.coastal_share = 0.0;
         nc.inequality = parent_c.inequality * 0.9;
         nc.cohesion = 55.0;
         nc.elite_share = 0.12;

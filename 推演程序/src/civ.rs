@@ -190,6 +190,12 @@ pub struct Civ {
     /// C3: 制度资本 IC（0–100）：任期锁/反金权/罢免轮替/紧急状态日落/法治等反倒车机关；
     /// 需要教育/信息/约束/合法性持续维护，不投入会衰减。
     pub institutional_capital: f32,
+    /// C4: 海军存量（0–100；沿海人口/航海技术/财富/信息维护；不维护衰减）
+    pub navy: f32,
+    /// C4: 国家民族意识存量（0–100；个体忠诚/信仰/技能/信息/教育/语言统一维护；不维护衰减）
+    pub national_consciousness: f32,
+    /// C4: 沿海领土占比（由地图/实际控制格计算；海军的基础）
+    pub coastal_share: f32,
     pub sacred: f32,
     pub inequality: f32,
     pub elite_share: f32,
@@ -259,6 +265,9 @@ impl Civ {
             was_representative: false,
             last_backslide_year: 0,
             institutional_capital: 12.0,
+            navy: 0.0,
+            national_consciousness: 0.0,
+            coastal_share: 0.0,
             sacred: 50.0,
             inequality: 40.0,
             elite_share: 0.1,
@@ -400,7 +409,7 @@ impl Civ {
     /// Structural code (for non-human forms / machine-readable description).
     pub fn form_code(&self) -> String {
         format!(
-            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"participation\":{:.0},\"constraints\":{:.0},\"ic\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
+            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"participation\":{:.0},\"constraints\":{:.0},\"ic\":{:.0},\"navy\":{:.0},\"nc\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
             self.polity_level(),
             self.regime(),
             self.centralization,
@@ -409,6 +418,8 @@ impl Civ {
             self.participation,
             self.constraints,
             self.institutional_capital,
+            self.navy,
+            self.national_consciousness,
             self.sacred,
             self.legitimacy,
             self.stability,
