@@ -31,12 +31,12 @@ fn human(n: u32) -> String {
 
 pub fn write_stats_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
     let mut s = String::from(
-        "year,pop,civs,wars,alliances,tech_max,tech_mean,mean_legitimacy,mean_inequality,mean_religiosity,mean_curiosity,elite_share,top_pop,top_civ,top_cells,food_ratio_mean,birthed,died,war_dead,famine_dead,epidemic_dead,cumulative_war_dead,langs_alive,lang_mean_comm,lang_babel_pairs,lang_frac_mean,lingua_franca,lang_extinct_cum,mean_skill,mean_wealth,mean_belief,mean_loyalty,mean_info_flow,mean_education,mean_participation,mean_constraints,backslides_year,backslides_cum,restorations_year,restorations_cum,inventions_year,inventions_cum\n",
+        "year,pop,civs,wars,alliances,tech_max,tech_mean,mean_legitimacy,mean_inequality,mean_religiosity,mean_curiosity,elite_share,top_pop,top_civ,top_cells,food_ratio_mean,birthed,died,war_dead,famine_dead,epidemic_dead,cumulative_war_dead,langs_alive,lang_mean_comm,lang_babel_pairs,lang_frac_mean,lingua_franca,lang_extinct_cum,mean_skill,mean_wealth,mean_belief,mean_loyalty,mean_info_flow,mean_education,mean_participation,mean_constraints,backslides_year,backslides_cum,restorations_year,restorations_cum,inventions_year,inventions_cum,backslides_failed_year,backslides_failed_cum,mean_ic\n",
     );
     for st in &res.stats {
         let _ = writeln!(
             s,
-            "{},{},{},{},{},{:.1},{:.2},{:.1},{:.1},{:.1},{:.1},{:.3},{},{},{},{:.3},{},{},{},{},{},{},{},{:.3},{},{:.3},{},{},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{},{},{},{},{},{}",
+            "{},{},{},{},{},{:.1},{:.2},{:.1},{:.1},{:.1},{:.1},{:.3},{},{},{},{:.3},{},{},{},{},{},{},{},{:.3},{},{:.3},{},{},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{:.1},{},{},{},{},{},{},{},{},{:.1}",
             st.year,
             st.pop,
             st.civs,
@@ -78,7 +78,10 @@ pub fn write_stats_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
             st.restorations_year,
             st.restorations_cum,
             st.inventions_year,
-            st.inventions_cum
+            st.inventions_cum,
+            st.backslides_failed_year,
+            st.backslides_failed_cum,
+            st.mean_ic
         );
     }
     fs::write(dir.join("stats.csv"), s).map_err(|e| format!("write stats.csv: {e}"))
@@ -145,12 +148,12 @@ pub fn write_civs_csv(res: &WorldResult, dir: &Path) -> Result<(), String> {
 
 pub fn write_summary_csv(out_root: &Path, summaries: &[WorldSummary]) -> Result<(), String> {
     let mut s = String::from(
-        "world,world_seed_hex,initial_pop,final_pop,peak_pop,years_run,initial_civs,final_civs,births,deaths,war_deaths,famine_deaths,epidemic_deaths,wars_started,annexations,fissions,unifications,tech_max,tech_sum,unified_year,survivors,largest_civ,largest_pop,largest_cells,langs_final,lang_mean_comm,lingua_franca,lang_extinct,inventions_total,mean_education_final,mean_participation_final,mean_constraints_final,backslides_total,restorations_total\n",
+        "world,world_seed_hex,initial_pop,final_pop,peak_pop,years_run,initial_civs,final_civs,births,deaths,war_deaths,famine_deaths,epidemic_deaths,wars_started,annexations,fissions,unifications,tech_max,tech_sum,unified_year,survivors,largest_civ,largest_pop,largest_cells,langs_final,lang_mean_comm,lingua_franca,lang_extinct,inventions_total,mean_education_final,mean_participation_final,mean_constraints_final,backslides_total,restorations_total,backslides_failed_total,mean_ic_final\n",
     );
     for w in summaries {
         let _ = writeln!(
             s,
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.1},{:.1},{},{},{},{},{},{},{:.3},{},{},{},{},{:.1},{:.1},{},{}",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.1},{:.1},{},{},{},{},{},{},{:.3},{},{},{},{:.1},{:.1},{:.1},{},{},{},{:.1}",
             w.world,
             w.world_seed_hex,
             w.initial_pop,
@@ -184,7 +187,9 @@ pub fn write_summary_csv(out_root: &Path, summaries: &[WorldSummary]) -> Result<
             w.mean_participation_final,
             w.mean_constraints_final,
             w.backslides_total,
-            w.restorations_total
+            w.restorations_total,
+            w.backslides_failed_total,
+            w.mean_ic_final
         );
     }
     fs::write(out_root.join("summary.csv"), s).map_err(|e| format!("write summary.csv: {e}"))
@@ -239,7 +244,7 @@ pub fn write_chronicle_source(res: &WorldResult, dir: &Path, map_files: &[String
     let _ = writeln!(md, "- 语言：终局存活 {} 种；平均互懂度 {:.2}；通用语：{}；累计语言灭绝 {} 种", s.langs_final, s.lang_mean_comm, if s.lingua_franca.is_empty() { "（无）" } else { &s.lingua_franca }, s.lang_extinct);
     let _ = writeln!(md, "- 科技/教育：终局最高科技等级 {:.1}（E 后无 8 级上限）；教育均值 {:.0}/100；发明事件 {} 次", s.tech_max, s.mean_education_final, s.inventions_total);
     let _ = writeln!(md, "- 参与/约束（C）：终局参与均值 {:.0}/100；约束均值 {:.0}/100", s.mean_participation_final, s.mean_constraints_final);
-    let _ = writeln!(md, "- 倒车/再民主化（C2）：倒车 {} 次；再民主化 {} 次", s.backslides_total, s.restorations_total);
+    let _ = writeln!(md, "- 倒车/再民主化（C2/C3）：成功倒车 {} 次；失败倒车 {} 次；再民主化 {} 次；终局 IC 均值 {:.0}/100", s.backslides_total, s.backslides_failed_total, s.restorations_total, s.mean_ic_final);
     if let Some(life) = &res.life {
         let passed = life.checks.iter().filter(|c| c.pass).count();
         let _ = writeln!(md, "- 个体采样：{} 个完整一生；审计 {}/{} 项通过；详见 `life_stories.md`、`anomaly_report.md`", life.samples.len(), passed, life.checks.len());

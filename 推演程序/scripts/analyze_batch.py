@@ -67,7 +67,10 @@ def main():
             rep_share=reg_pop.get('代议制',0)/pop_total,
             bureau_share=reg_pop.get('官僚制',0)/pop_total,
             backslides=num(r.get('backslides_total', 0) or 0),
+            backslides_failed=num(r.get('backslides_failed_total', 0) or 0),
             restorations=num(r.get('restorations_total', 0) or 0),
+            mean_ic=num(r.get('mean_ic_final', 0) or 0),
+            olig_share=reg_pop.get('寡头制',0)/pop_total,
         ))
     report = []
     A = report.append
@@ -94,7 +97,8 @@ def main():
         ('mean_education', '终局均值 education'), ('inventions', '发明事件总数'),
         ('mean_participation', '终局均值 participation'), ('mean_constraints', '终局均值 constraints'),
         ('rep_share', '代议制人口占比'), ('bureau_share', '官僚制人口占比'),
-        ('backslides', '倒车次数'), ('restorations', '再民主化次数'),
+        ('backslides', '成功倒车次数'), ('backslides_failed', '失败倒车次数'), ('restorations', '再民主化次数'),
+        ('mean_ic', '终局均值 IC'), ('olig_share', '寡头制人口占比'),
     ]
     A("## 一、分布（结构是否稳定）\n")
     A("| 指标 | 均值 | P10 | 中位数 | P90 | 最小 | 最大 |")
@@ -129,7 +133,7 @@ def main():
     A(f"- **F 字段（终局均值）**：skill {fmt(statistics.median([w['mean_skill'] for w in W]))}、wealth {fmt(statistics.median([w['mean_wealth'] for w in W]))}、belief {fmt(statistics.median([w['mean_belief'] for w in W]))}、loyalty {fmt(statistics.median([w['mean_loyalty'] for w in W]))}、info_flow {fmt(statistics.median([w['mean_info_flow'] for w in W]))}（中位数）。")
     A(f"- **E 字段**：终局教育均值中位 {fmt(statistics.median([w['mean_education'] for w in W]))}/100；发明事件中位 {fmt(statistics.median([w['inventions'] for w in W]))} 次；科技最高等级中位 {fmt(statistics.median([w['tech_max'] for w in W]))}（无 8 级上限；>8 的世界 {cnt(lambda w: w['tech_max']>8)}/{n}）。")
     A(f"- **C 字段**：终局 participation 中位 {fmt(statistics.median([w['mean_participation'] for w in W]))}/100；constraints 中位 {fmt(statistics.median([w['mean_constraints'] for w in W]))}/100；代议制人口占比中位 {fmt(statistics.median([w['rep_share'] for w in W]))}；官僚制人口占比中位 {fmt(statistics.median([w['bureau_share'] for w in W]))}。")
-    A(f"- **C2 倒车/再民主化**：倒车总数中位 {fmt(statistics.median([w['backslides'] for w in W]))}；再民主化总数中位 {fmt(statistics.median([w['restorations'] for w in W]))}；发生倒车的世界 {cnt(lambda w: w['backslides']>0)}/{n}；发生再民主化的世界 {cnt(lambda w: w['restorations']>0)}/{n}。")
+    A(f"- **C2/C3 倒车/再民主化**：成功倒车中位 {fmt(statistics.median([w['backslides'] for w in W]))}；失败倒车中位 {fmt(statistics.median([w['backslides_failed'] for w in W]))}；再民主化中位 {fmt(statistics.median([w['restorations'] for w in W]))}；IC 中位 {fmt(statistics.median([w['mean_ic'] for w in W]))}；寡头制人口占比中位 {fmt(statistics.median([w['olig_share'] for w in W]))}；发生成功倒车的世界 {cnt(lambda w: w['backslides']>0)}/{n}；发生再民主化的世界 {cnt(lambda w: w['restorations']>0)}/{n}。")
     A("")
     A("## 三、逐世界明细\n")
     A("| world | 终局政体 | 最大政体 | 最大占比 | 统一 | 战/吞/分 | 倒车/复辟 | tech8年 | 终局语言/灭绝 | 通用语 | 互懂度min | 终局官僚% | 终局代议% | 终局议事% | 饥荒% | 终局人口 | skill/wealth/belief/loyalty/info |")
@@ -143,7 +147,7 @@ def main():
             sk=w['mean_skill'], w=w['mean_wealth'], be=w['mean_belief'], lo=w['mean_loyalty'], inf=w['mean_info_flow']))
     A("")
     A("## 四、终局政体构成（跨世界汇总）\n")
-    regs = ['代议制','官僚制','君主制','议事制','神权制','贵族制','酋长制','长老制']
+    regs = ['代议制','官僚制','寡头制','君主制','议事制','神权制','贵族制','酋长制','长老制']
     A("| 政体 | 世界数(有存活人口) | 平均人口占比 | 中位人口占比 | 平均政体个数 |")
     A("|---|---:|---:|---:|---:|")
     for rg in regs:

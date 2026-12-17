@@ -183,9 +183,13 @@ pub struct Civ {
     pub constraints: f32,
     /// C2: 倒车计数（精英反扑/强人政变）与再民主化计数
     pub backslides: u16,
+    pub backslides_failed: u16,
     pub restorations: u16,
     pub was_representative: bool,
     pub last_backslide_year: u16,
+    /// C3: 制度资本 IC（0–100）：任期锁/反金权/罢免轮替/紧急状态日落/法治等反倒车机关；
+    /// 需要教育/信息/约束/合法性持续维护，不投入会衰减。
+    pub institutional_capital: f32,
     pub sacred: f32,
     pub inequality: f32,
     pub elite_share: f32,
@@ -250,9 +254,11 @@ impl Civ {
             participation: 15.0,
             constraints: 10.0,
             backslides: 0,
+            backslides_failed: 0,
             restorations: 0,
             was_representative: false,
             last_backslide_year: 0,
+            institutional_capital: 12.0,
             sacred: 50.0,
             inequality: 40.0,
             elite_share: 0.1,
@@ -369,6 +375,9 @@ impl Civ {
             }
         } else if s >= 60.0 {
             "神权制"
+        } else if self.elite_share >= 0.10 && self.inequality >= 38.0 && self.participation < 55.0 {
+            // C3: 寡头/门阀——高精英占比+高不平等+低参与/低约束
+            "寡头制"
         } else if h >= 58.0 {
             "贵族制"
         } else if self.participation >= 60.0 && self.constraints >= 55.0 {
@@ -391,7 +400,7 @@ impl Civ {
     /// Structural code (for non-human forms / machine-readable description).
     pub fn form_code(&self) -> String {
         format!(
-            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"participation\":{:.0},\"constraints\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
+            "{{\"level\":\"{}\",\"regime\":\"{}\",\"centralization\":{:.0},\"hierarchy\":{:.0},\"openness\":{:.0},\"participation\":{:.0},\"constraints\":{:.0},\"ic\":{:.0},\"sacred\":{:.0},\"legitimacy\":{:.0},\"stability\":{:.0},\"inequality\":{:.0},\"cohesion\":{:.0},\"info_flow\":{:.0},\"skill\":{:.0},\"wealth\":{:.0},\"belief\":{:.0},\"loyalty\":{:.0},\"education\":{:.0}}}",
             self.polity_level(),
             self.regime(),
             self.centralization,
@@ -399,6 +408,7 @@ impl Civ {
             self.openness,
             self.participation,
             self.constraints,
+            self.institutional_capital,
             self.sacred,
             self.legitimacy,
             self.stability,
