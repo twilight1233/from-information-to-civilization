@@ -1,6 +1,7 @@
 # C6-mini CASE-X：叙事市场事件条件回测
 
-> 第一例 C6-mini 实验；**独立原型，不改 C1–C4.1 主模型**。
+> 第一例 C6-mini 实验（**v1，预注册；46 天含事件前 27 天 + 事件窗 19 天**）；**独立原型，不改 C1–C4.1 主模型**。
+> **按真实事件时长 19 天重跑的 v2 是事后改进，不是独立验证**：[`../C6_mini_case_v2/README.md`](../C6_mini_case_v2/README.md) / [`ITERATION-v2.md`](../../../推演程序/c6_mini/ITERATION-v2.md)。
 > 预注册：[`推演程序/c6_mini/PREREGISTRATION.md`](../../../推演程序/c6_mini/PREREGISTRATION.md)；代码：[`推演程序/c6_mini/`](../../../推演程序/c6_mini/README.md)。
 > 公开版去敏感化：`CASE-X`、相对交易日 `t`、资产 X、阵营 R/I、平台 P；真实事件/日期/公司/来源在本地私有笔记，不进 git、不公开。
 > **这是事件条件回测（retrodiction），不是盲预测。**

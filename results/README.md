@@ -66,6 +66,13 @@
 - 摘要：FULL 通过预注册 S1–S5（相对 MATERIAL/BLIND 更好）；但峰值过冲、峰值晚 1 天、90% 区间覆盖仅 20%、后段再反弹未抓住；**不是精确预测**；只测叙事/媒体/商业/平台，**NC/文武未测**。
 - 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`sweep.csv`、`train_metrics.json`、`run.json`、`figures/`。
 
+### `C6_mini_case_v2/` — CASE-X v2（19 天事件窗；事后改进，非独立验证）
+
+- 按“真实事件持续 19 个交易日”只模拟事件窗 `e=0..18`；加入后段事件、注意力/动量饱和、空头覆盖/价格动量。
+- 全事件：成交量 `RMSE_log10=0.148`（约 1.41x，MAPE 29.7%）、价格 `0.161`（约 1.45x，MAPE 37.6%）；成交量和价格峰值日都对齐；对比 MATERIAL/BLIND 明显更好。
+- **但**：v2 是事后改进、非独立验证；90% 覆盖 36.8–40%；价格早段偏高、e13 反弹偏弱、后段偏高；不能替代 v1 预注册结论。
+- 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`run.json`、`figures/`；说明：[`experiments/C6_mini_case_v2/README.md`](experiments/C6_mini_case_v2/README.md)、`推演程序/c6_mini/ITERATION-v2.md`。
+
 ### 软成本校准（未单独放目录，记录在 `04`/实验日志）
 
 - `quad=0`：5000 年 tech 77、pop 1,000,000、3000 年后饥荒 0；失控。

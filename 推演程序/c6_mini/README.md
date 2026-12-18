@@ -1,7 +1,9 @@
 # C6-mini：叙事市场沙盘（CASE-X 独立原型）
 
 > 独立的 C6-opinion 原型；**不改 C1–C4.1 主模型**。第一例是**海外真实事件**的事件条件回测（`CASE-X`）；公开版去敏感化，真实映射只在本地私有笔记。
-> 设计：[`12-C6-舆论斗争-去敏感化设计.md`](../../12-C6-舆论斗争-去敏感化设计.md)；预注册：[`PREREGISTRATION.md`](PREREGISTRATION.md)；结果：[`results/experiments/C6_mini_case/`](../../results/experiments/C6_mini_case/README.md)。
+> 设计：[`12-C6-舆论斗争-去敏感化设计.md`](../../12-C6-舆论斗争-去敏感化设计.md)；预注册：[`PREREGISTRATION.md`](PREREGISTRATION.md)。
+> **v1（预注册，46 天含前史）**：[`results/experiments/C6_mini_case/`](../../results/experiments/C6_mini_case/README.md)。
+> **v2（按真实事件时长=19 个交易日；事后改进，非独立验证）**：[`ITERATION-v2.md`](ITERATION-v2.md)、[`results/experiments/C6_mini_case_v2/`](../../results/experiments/C6_mini_case_v2/README.md)。
 
 ## 这是什么
 
@@ -30,6 +32,20 @@ calibration/            校准搜索原始结果
 ```
 
 结果在 [`../../results/experiments/C6_mini_case/`](../../results/experiments/C6_mini_case/)：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`sweep.csv`、`train_metrics.json`、`run.json`、`figures/`。
+
+### v2：19 天事件窗（事后改进）
+
+- 真实事件窗 = **19 个交易日**；v2 只模拟 `e=0..18`，不模拟事件前 27 天。
+- 新增：`model_v2.py`（饱和/疲劳 + 后段事件 + 空头覆盖/价格动量）、`run_case_v2.py`、`plot_case_v2.py`、`params_v2_final.json`、`data/case_x_event.csv`、`data/event_timeline_v2.csv`、`calibration_v2/`。
+- 结果：[`../../results/experiments/C6_mini_case_v2/`](../../results/experiments/C6_mini_case_v2/README.md)；改动/声明：[`ITERATION-v2.md`](ITERATION-v2.md)。
+- 摘要：全事件成交量 `RMSE_log10=0.148`（约 1.41x）、价格 `0.161`（约 1.45x）；验证窗成交量 1.32x、价格 1.47x；成交量/价格峰值日都对上；**但这是事后拟合，不是独立验证**。
+
+```bash
+# v2（在 c6_mini/ 下）
+python3 calibrate_v2.py        # 仅早期 9 天；500 组 × 4 seed
+python3 run_case_v2.py         # 19 天；256 世界；FULL/MATERIAL/BLIND
+python3 plot_case_v2.py
+```
 
 ## 复现
 
