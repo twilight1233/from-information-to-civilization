@@ -85,7 +85,7 @@ results/                 精选实验输出/基线证据
 SCHEMA.md / schema.csv   数据字典（表格 + 机器可读）
 notes/给同学-civsim是怎么跑的.md  5 分钟讲解
 book-archive/            书稿/故事/raw（本地，不公开、不进 git）
-reading/                 阅读笔记/元宝 raw（本地，不公开、不进 git）
+reading/                 阅读笔记/原始聊天（本地，不公开、不进 git）
 存档/                    本地离线 tar（不进 git）
 ```
 
