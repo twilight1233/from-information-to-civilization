@@ -73,6 +73,14 @@
 - **但**：v2 是事后改进、非独立验证；90% 覆盖 36.8–40%；价格早段偏高、e13 反弹偏弱、后段偏高；不能替代 v1 预注册结论。
 - 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`run.json`、`figures/`；说明：[`experiments/C6_mini_case_v2/README.md`](experiments/C6_mini_case_v2/README.md)、`推演程序/c6_mini/ITERATION-v2.md`。
 
+### `C6_mini_case_y/` — CASE-Y（中国真实事件；25 个交易日；前/后两阶段诊断）
+
+- 公开脱敏 `CASE-Y`；真实事件/公司/日期在本地私密笔记；模型 `model_y.py`（有符号新闻、信任、阵营/国族认同、两阶段）。
+- Stage 1 `e=0..12` 校准；Stage 2 `e=13..24` 留出；**25 天=真实事件持续时长**；初始值=事件前最后收盘/中位成交量（归一化 1.0）。
+- 结果：Stage 1 成交量 1.36x/corr 0.80、价格 1.04x/corr 0.75；Stage 2 成交量 1.36x/corr 0.31、价格 1.06x/corr 0.20；价格覆盖 92%→50%。
+- 诊断：**水平误差没变大；后段方向/拐点/二次波错**（漏 e19 二次探底、e13/e14/e22/e24 二次量峰，提前修复）——远期动态问题，不是近期水平问题。
+- 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`run.json`、`figures/`；报告：[`experiments/C6_mini_case_y/README.md`](experiments/C6_mini_case_y/README.md)。
+
 ### 软成本校准（未单独放目录，记录在 `04`/实验日志）
 
 - `quad=0`：5000 年 tech 77、pop 1,000,000、3000 年后饥荒 0；失控。

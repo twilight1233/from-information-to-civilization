@@ -4,6 +4,7 @@
 > 设计：[`12-C6-舆论斗争-去敏感化设计.md`](../../12-C6-舆论斗争-去敏感化设计.md)；预注册：[`PREREGISTRATION.md`](PREREGISTRATION.md)。
 > **v1（预注册，46 天含前史）**：[`results/experiments/C6_mini_case/`](../../results/experiments/C6_mini_case/README.md)。
 > **v2（按真实事件时长=19 个交易日；事后改进，非独立验证）**：[`ITERATION-v2.md`](ITERATION-v2.md)、[`results/experiments/C6_mini_case_v2/`](../../results/experiments/C6_mini_case_v2/README.md)。
+> **CASE-Y（中国真实事件；25 个交易日；前/后两阶段诊断）**：[`results/experiments/C6_mini_case_y/`](../../results/experiments/C6_mini_case_y/README.md)。公开版 `CASE-Y`；真实映射在本地私密笔记。
 
 ## 这是什么
 
@@ -45,6 +46,20 @@ calibration/            校准搜索原始结果
 python3 calibrate_v2.py        # 仅早期 9 天；500 组 × 4 seed
 python3 run_case_v2.py         # 19 天；256 世界；FULL/MATERIAL/BLIND
 python3 plot_case_v2.py
+```
+
+### CASE-Y：中国真实事件（25 天；两阶段诊断）
+
+- 公开脱敏：`CASE-Y`；上市饮料企业 A / 非上市饮料企业 B；事件窗 25 个交易日（`e=0..24`）；Stage 1 `e=0..12` 校准，Stage 2 `e=13..24` 留出预测；真实事件/公司/日期在私密笔记。
+- 新增：`model_y.py`（有符号新闻、信任、阵营/国族认同、两阶段）、`calibrate_y.py`、`run_case_y.py`、`plot_case_y.py`、`params_y_selected.json`、`calibration_y/`、`data/case_y_daily.csv`、`data/event_timeline_y.csv`。
+- 结果：[`../../results/experiments/C6_mini_case_y/`](../../results/experiments/C6_mini_case_y/README.md)。
+- 摘要：Stage 1 成交量 `RMSE_log10=0.133`（1.36x）/corr 0.80、价格 `0.017`（1.04x）/corr 0.75；Stage 2 成交量 `0.135`（1.36x）/corr 0.31、价格 `0.027`（1.06x）/corr 0.20；**水平误差没变大，但后段方向/拐点/覆盖变差——远期动态问题，不是近期水平问题**。
+
+```bash
+# CASE-Y（在 c6_mini/ 下）
+python3 calibrate_y.py         # 仅 Stage 1；600 组 × 4 seed
+python3 run_case_y.py          # 25 天；256 世界；FULL/MATERIAL/BLIND
+python3 plot_case_y.py
 ```
 
 ## 复现

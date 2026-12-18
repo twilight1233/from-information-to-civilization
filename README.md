@@ -52,7 +52,8 @@ civsim 的定位是**教具 + 科研工具（Lean-like）**：不是预测器、
 - 不改 C1–C4.1 主模型；第一例是**海外真实事件的脱敏事件条件回测**：代码 [`推演程序/c6_mini/`](推演程序/c6_mini/README.md)，预注册 [`PREREGISTRATION.md`](推演程序/c6_mini/PREREGISTRATION.md)。
 - **v1（预注册；46 天含前史）**：[`results/experiments/C6_mini_case/`](results/experiments/C6_mini_case/README.md)：FULL 通过预注册 S1–S5（相对 MATERIAL/BLIND 明显更好）；但峰值过冲、峰值晚 1 天、90% 覆盖 20%、后段再反弹未抓住；**不是精确预测**。
 - **v2（真实事件窗 19 个交易日；事后改进，非独立验证）**：[`results/experiments/C6_mini_case_v2/`](results/experiments/C6_mini_case_v2/README.md)、[`ITERATION-v2.md`](推演程序/c6_mini/ITERATION-v2.md)：只模拟 19 天事件窗；全事件成交量 `RMSE_log10=0.148`（约 1.41x，MAPE 29.7%）、价格 `0.161`（约 1.45x，MAPE 37.6%）；成交量/价格峰值日都对上；但 90% 覆盖 36.8–40%、价格早段/反弹/后段仍偏差，且是**事后调参**。
-- 多世界：v1 主验证 6 条件 × 256 世界 + 非线性 sweep 7×5×64 世界；v2 256 世界/条件；**只测叙事/媒体/商业/平台，NC/文武未测；不证明“所有人被绑架”**。
+- **CASE-Y（中国真实事件；25 个交易日；两阶段诊断）**：[`results/experiments/C6_mini_case_y/`](results/experiments/C6_mini_case_y/README.md)：公开版 `CASE-Y`（真实映射私密）；Stage 1 校准、Stage 2 留出；Stage 1 成交量 1.36x/价格 1.04x、corr 0.80/0.75；Stage 2 成交量 1.36x/价格 1.06x、corr 0.31/0.20；**水平误差没变大，但后段方向/拐点/覆盖变差——远期动态问题，不是近期水平问题**。
+- 多世界：v1 主验证 6 条件 × 256 世界 + 非线性 sweep 7×5×64 世界；v2 256 世界/条件；CASE-Y 3 条件 × 256 世界 × 25 天；**只测叙事/媒体/商业/平台/国族认同；完整 NC/文武未测；不证明“所有人被绑架”**。
 
 ## 怎么跑
 
@@ -103,6 +104,7 @@ ALGORITHM.md             人类可读算法机制讲解（含 C6 未实现部分
 results/                 精选实验输出/基线证据
 results/experiments/C6_mini_case/  CASE-X v1 预注册回测结果（图/表/失败记录）
 results/experiments/C6_mini_case_v2/  CASE-X v2（19 天事件窗；事后改进；非独立验证）
+results/experiments/C6_mini_case_y/   CASE-Y（中国真实事件；25 天；前/后两阶段诊断）
 SCHEMA.md / schema.csv   数据字典（表格 + 机器可读）
 notes/给同学-civsim是怎么跑的.md  5 分钟讲解
 book-archive/            书稿/故事/raw（本地，不公开、不进 git）
