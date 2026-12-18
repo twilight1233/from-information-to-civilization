@@ -6,6 +6,7 @@
 > **v2（按真实事件时长=19 个交易日；事后改进，非独立验证）**：[`ITERATION-v2.md`](ITERATION-v2.md)、[`results/experiments/C6_mini_case_v2/`](../../results/experiments/C6_mini_case_v2/README.md)。
 > **CASE-Y（中国真实事件；25 个交易日；前/后两阶段诊断）**：[`results/experiments/C6_mini_case_y/`](../../results/experiments/C6_mini_case_y/README.md)。公开版 `CASE-Y`；真实映射在本地私密笔记。
 > **CASE-Y v2（非线性优化；事后，非独立验证）**：[`results/experiments/C6_mini_case_y2/`](../../results/experiments/C6_mini_case_y2/README.md)；`model_y2.py` / `run_case_y2.py` / `explore_y.py`。
+> **C6-opinion readout（civsim 只读层）**：[`results/experiments/C6_opinion_readout_C41/`](../../results/experiments/C6_opinion_readout_C41/README.md)；`civsim_c6.py` / `plot_c6_readout.py`；读 C4.1 stats/events，NC 分解 + 联盟 bloc；不改主模型。
 
 ## 这是什么
 
@@ -68,6 +69,10 @@ python3 calibrate_y2.py        # 仅 Stage 1；600 组 × 4 seed（含 salience/
 python3 run_case_y2.py         # 25 天；256 世界
 python3 explore_y.py           # 数据探索图
 python3 plot_case_y2.py        # 模型图 + 非线性响应图
+
+# C6-opinion readout（只读 civsim 输出；不改主模型）
+python3 civsim_c6.py ../../out/batch8_C41_events_1000 --out ../../results/experiments/C6_opinion_readout_C41
+python3 plot_c6_readout.py
 ```
 
 ## 复现

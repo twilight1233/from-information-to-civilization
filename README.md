@@ -54,6 +54,7 @@ civsim 的定位是**教具 + 科研工具（Lean-like）**：不是预测器、
 - **v2（真实事件窗 19 个交易日；事后改进，非独立验证）**：[`results/experiments/C6_mini_case_v2/`](results/experiments/C6_mini_case_v2/README.md)、[`ITERATION-v2.md`](推演程序/c6_mini/ITERATION-v2.md)：只模拟 19 天事件窗；全事件成交量 `RMSE_log10=0.148`（约 1.41x，MAPE 29.7%）、价格 `0.161`（约 1.45x，MAPE 37.6%）；成交量/价格峰值日都对上；但 90% 覆盖 36.8–40%、价格早段/反弹/后段仍偏差，且是**事后调参**。
 - **CASE-Y（中国真实事件；25 个交易日；两阶段诊断）**：[`results/experiments/C6_mini_case_y/`](results/experiments/C6_mini_case_y/README.md)：公开版 `CASE-Y`（真实映射私密）；Stage 1 校准、Stage 2 留出；Stage 1 成交量 1.36x/价格 1.04x、corr 0.80/0.75；Stage 2 成交量 1.36x/价格 1.06x、corr 0.31/0.20；**水平误差没变大，但后段方向/拐点/覆盖变差——远期动态问题**。
 - **CASE-Y v2（非线性优化；事后）**：[`results/experiments/C6_mini_case_y2/`](results/experiments/C6_mini_case_y2/README.md)：加入 salience/第二波事件、注意力饱和、信任损伤/hysteresis、power-law 成交量；Stage 1 成交量 0.123/corr 0.87、价格 0.008/corr 0.81；Stage 2 成交量 0.106/corr 0.78、价格 0.011/corr 0.67；价格覆盖 100%；**但 Stage 2 是事后调参，仍不并入主模型**。
+- **C6-opinion readout（civsim 只读层）**：[`results/experiments/C6_opinion_readout_C41/`](results/experiments/C6_opinion_readout_C41/README.md)：读 C4.1 `stats.csv`/`events.jsonl`，做 NC 分解（existing / 自下而上 proxy / regime loyalty）、叙事读数、联盟 bloc（连通分量/最大 bloc/份额/相似度）；**不改 C1–C4.1、不反馈**；8×1000y 已跑，6000y 未跑。
 - 多世界：v1 主验证 6 条件 × 256 世界 + 非线性 sweep 7×5×64 世界；v2 256 世界/条件；CASE-Y 3 条件 × 256 世界 × 25 天；**只测叙事/媒体/商业/平台/国族认同；完整 NC/文武未测；不证明“所有人被绑架”**。
 
 ## 怎么跑
@@ -108,6 +109,7 @@ results/experiments/C6_mini_case/  CASE-X v1 预注册回测结果（图/表/失
 results/experiments/C6_mini_case_v2/  CASE-X v2（19 天事件窗；事后改进；非独立验证）
 results/experiments/C6_mini_case_y/   CASE-Y（中国真实事件；25 天；前/后两阶段诊断）
 results/experiments/C6_mini_case_y2/  CASE-Y v2（非线性优化；事后；非独立验证）
+results/experiments/C6_opinion_readout_C41/  C6-opinion readout（NC 分解 + 联盟 bloc；只读）
 SCHEMA.md / schema.csv   数据字典（表格 + 机器可读）
 notes/给同学-civsim是怎么跑的.md  5 分钟讲解
 book-archive/            书稿/故事/raw（本地，不公开、不进 git）

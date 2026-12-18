@@ -87,6 +87,14 @@
 - Stage 1 校准，Stage 2 事后优化（不是留出）；Stage 2 成交量 1.28x/corr 0.78、价格 1.03x/corr 0.67；价格覆盖 100%、成交量覆盖 50%；日方向 0.67；仍不并入主模型。
 - 报告：[`experiments/C6_mini_case_y2/README.md`](experiments/C6_mini_case_y2/README.md)。
 
+### `C6_opinion_readout_C41/` — C6-opinion readout（NC 分解 + 联盟 bloc；只读）
+
+- 读 C4.1 `stats.csv`/`events.jsonl`；不改主模型、不反馈；8 worlds × 1001 years。
+- NC：`NC_existing` 45→56.5、`civic_identity_spont`（自下而上代理）49.9→73.9、`regime_loyalty` 约 55；提示 C4 NC 更贴政权忠诚，但 proxy 未验证。
+- 联盟：bloc 数 0→4.5（3500）→1（4000）；最大 bloc 份额 0→30%；联盟活跃 0→7.5→1；`high_sim_share=1.0` 是阈值/样本效应。
+- 只是观测；**bloc 反馈/内生 camp** 仍未实现；6000y 未跑。
+- 报告：[`experiments/C6_opinion_readout_C41/README.md`](experiments/C6_opinion_readout_C41/README.md)。
+
 ### 软成本校准（未单独放目录，记录在 `04`/实验日志）
 
 - `quad=0`：5000 年 tech 77、pop 1,000,000、3000 年后饥荒 0；失控。
