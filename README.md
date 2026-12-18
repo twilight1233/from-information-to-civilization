@@ -13,6 +13,14 @@
 - 不是“新的大统一理论”；是对既有文献（Weber/Tilly/North/Dahl/Turchin/Scott/Hidalgo/Anderson 等）的**机制压缩+可执行测试台**；
 - 不写书；不把“模拟成功”当“理论成功”。
 
+## 定位、市场与需求
+
+civsim 的定位是**教具 + 科研工具（Lean-like）**：不是预测器、不是政策系统、不是 ctOS。核心经验命题 A 与证伪边界见 [`CRITIQUE.md`](CRITIQUE.md) §3；A 是可替换的当前版本（§3.3）。
+
+- **市场调研**：[`MARKET.md`](MARKET.md) —— 谁在做文明/制度模拟、六类替代方案、用户与空白、风险与访谈计划。这里的“市场”指**用户/替代方案/采用**，不是商业售卖；当前是桌面调研，待访谈/课堂试点验证。
+- **需求分析**：[`NEEDS.md`](NEEDS.md) —— 用户故事、F1–F19 功能需求、NFR、MoSCoW、验收标准与 Gate。
+- 一句话：**离线、确定性、可修改的文明/制度推演台；不预测现实，让“信息→行为→制度”的假设可执行、可消融、可证伪、可教学。**
+
 ## 当前模型（C1–C4.1）
 
 | 版本 | 机制 |
@@ -72,6 +80,8 @@ cargo build --release          # 需要 Rust；或 scripts/build.sh 在战7000 �
 ```
 FOUNDATIONS.md          建模依据（定义/假设/分层/边界）
 LITERATURE.md           学者借镜/借批/假设
+MARKET.md               市场调研（现有项目/替代方案/空白/风险/访谈）
+NEEDS.md                需求分析（用户故事/FR/NFR/MoSCoW/验收/路线）
 SCHEMA.md / schema.csv  数据字典 + 可视化入口
 CRITIQUE.md             偏见、10 个最弱点和证伪条件
 02-术语表.md            术语（含 C1–C4.1 新增）
@@ -100,4 +110,4 @@ reading/                 阅读笔记/原始聊天（本地，不公开、不进
 
 - 2026-12-16：v0.1 书稿骨架；v0.2 命名/语言/审计；F/E；v0.3.0 C1；v0.4.0 C2。
 - 2026-12-17：v0.5.0 C3；v0.6.0 C4；v0.6.1 C4.1；T1 基线；`11` 设计。
-- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据。
+- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据；**核心经验命题 A/证伪边界与可修改规则**；**市场调研 `MARKET.md` + 需求分析 `NEEDS.md`**。
