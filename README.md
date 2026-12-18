@@ -23,7 +23,7 @@
 | C4 | 海军 navy；国家民族意识 NC；相似度结盟；低稳定分裂；`--no-navy`/`--no-identity` |
 | C4.1 | 海军容量 `sqrt(pop/20000)`；海上可达；微型政体收编；`--no-absorption` |
 
-模型细节： [`FOUNDATIONS.md`](FOUNDATIONS.md)、[`推演程序/DESIGN.md`](推演程序/DESIGN.md)、[`04-实验与验证.md`](04-实验与验证.md)；文献借镜：[`LITERATURE.md`](LITERATURE.md)；批评与局限：[`CRITIQUE.md`](CRITIQUE.md)；验证计划：[`10-验证与证明计划.md`](10-验证与证明计划.md)；后代议/意识形态设计：[`11-后代议与意识形态-设计.md`](11-后代议与意识形态-设计.md)。
+算法机制（人类可读）：[`ALGORITHM.md`](ALGORITHM.md)；模型细节： [`FOUNDATIONS.md`](FOUNDATIONS.md)、[`推演程序/DESIGN.md`](推演程序/DESIGN.md)、[`04-实验与验证.md`](04-实验与验证.md)；文献借镜：[`LITERATURE.md`](LITERATURE.md)；批评与局限：[`CRITIQUE.md`](CRITIQUE.md)；验证计划：[`10-验证与证明计划.md`](10-验证与证明计划.md)；后代议/意识形态设计：[`11-后代议与意识形态-设计.md`](11-后代议与意识形态-设计.md)。
 
 ## 当前结果（C4.1 8×1000，公元 3000–4000，初始 10 万）
 
@@ -78,7 +78,8 @@ CRITIQUE.md             偏见、10 个最弱点和证伪条件
 04-实验与验证.md         C1–C4.1 实验与结果
 07-形式化与证明计划.md   可证/不可证/路线
 10-验证与证明计划.md     T1–T5 验证计划
-11-后代议与意识形态-设计.md  C6 候选设计（不改代码）
+11-后代议与意识形态-设计.md  C6 候选设计（含强制/主动叙事、语义污染、算法；不改代码）
+ALGORITHM.md             人类可读算法机制讲解（含 C6 未实现部分）
 推演程序/                Rust 源码、DESIGN、脚本
 results/                 精选实验输出/基线证据
 SCHEMA.md / schema.csv   数据字典（表格 + 机器可读）

@@ -89,3 +89,23 @@ civsim 的机制不是凭空来的：**合法性/官僚（Weber）、战争与�
 - [ ] 至少精读 6 本，修正本表与 `10` 的假设；
 - [ ] 检查“文明/政治”非西方/中国文献的取样偏差；
 - [ ] 所有引用核对页码/版本；未读标 `[待读]`。
+
+
+---
+
+## 8. 叙事、意识形态与传播（C6 借镜）
+
+| 学者/传统 | 核心看法 | 借什么 | 对应 C6 候选 |
+|---|---|---|---|
+| **Peter Berger & Thomas Luckmann** | 现实的社会建构；制度化/合法化 | 叙事如何把制度变成“理所当然” | ideology_strength、legitimacy、contestability |
+| **Jürgen Habermas** | 公共领域、交往理性、合法性危机 | 公共讨论/审议质量；系统对生活世界的殖民 | info_quality、deliberation、trust、public_sphere |
+| **Pierre Bourdieu** | 符号权力、惯习、资本 | 精英用符号/教育/分类合法化统治 | symbolic_power、education、elite_capture |
+| **Michel Foucault** | 话语/知识/权力；规训 | 话语如何定义“正常/异常” | narrative_capture、discipline、info_quality |
+| **Benedict Anderson / Gellner / Hobsbawm** | 想象/被发明的共同体 | 国族叙事是建构的、可维护的 | NC、ideology_type（国族）、education/info |
+| **Shoshana Zuboff** | 监控资本主义、工具主义权力 | 平台以行为数据/注意力为资源 | media_algorithm、engagement_weight、trust |
+| **Zeynep Tufekci** | 算法、注意力、社会运动 | 算法放大情绪/极端；运动组织 | media_algorithm、emotion_bias、mobilization |
+| **Cass Sunstein / Eli Pariser** | 信息茧房/回音室、极化 | 信息选择→阵营化/撕裂 | narrative_capture、trust、polarization |
+| **Max Weber** | 合法性/支配；卡里斯玛 | 叙事/领袖合法性 | ideology_strength、leadership_narrative、coercion |
+| **Erving Goffman / 印象管理** | 框架/表演 | 公共叙事的框架竞争 | framing、label_polarization |
+
+> 这些是 C6 的借镜，不是 C6 已实现；不要用它们给现实政治/公司/个人贴标签。
