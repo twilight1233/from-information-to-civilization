@@ -120,7 +120,11 @@
 
 ---
 
-## 7. 下一步
+## 7. 并入结论（2026-12-18）
+
+**不并入 civsim 主模型，不用于股价方向/交易/政策。** Stage 2 价格方向 corr 0.20、日方向准确率 0.58、价格覆盖 50%，均不足以判断涨跌；误差水平虽小（1.04–1.06x），但方向可能翻转。保留为独立教具/诊断沙盘；并入需跨事件预注册验证（方向 ≥0.65–0.70、价格 corr ≥0.5、覆盖 ≥0.8）后再评估。详见 [`12`](../../../12-C6-舆论斗争-去敏感化设计.md) §7。
+
+## 8. 下一步
 
 1. 给后段补“第二波事件/二次探底/二次量峰”的**事前编码**（不能事后调）；或做 regime-switch；
 2. 做 **Stage 2 restart**（用 Stage 1 实际末端初始化）区分“早期状态误差传播”与“后段动力学误差”；
@@ -130,7 +134,7 @@
 
 ---
 
-## 8. 文件
+## 9. 文件
 
 - `condition_summary.csv`（分阶段/分条件）、`ensemble_paths.csv`、`world_metrics.csv`、`run.json`、`figures/`；
 - 模型/数据/参数：[`推演程序/c6_mini/`](../../../推演程序/c6_mini/)：`model_y.py`、`calibrate_y.py`、`run_case_y.py`、`plot_case_y.py`、`params_y_selected.json`、`calibration_y/`、`data/case_y_daily.csv`、`data/event_timeline_y.csv`；
