@@ -58,6 +58,14 @@
 - 关海军：代议 81.4%/官僚 17.0%，分裂 13.5；关国族意识：代议 98.5%/官僚 0.8%（**非干净 CRN**，高相似度结盟改变主 RNG 调用流，只能描述）。
 - 详见 `04` §11；仍无独立自然资源/地震洪水等灾害系统。
 
+### `C6_mini_case/` — C6-mini 第一例（CASE-X 脱敏真实事件回测）
+
+- **独立 Python 原型，不改 C1–C4.1 主模型**；海外真实事件的相对交易日/归一化数据；公开版 `CASE-X`、`E1–E9`，真实映射在本地私密笔记（不进 git）。
+- 预注册：`推演程序/c6_mini/PREREGISTRATION.md`；代码：`推演程序/c6_mini/`；结果报告：[`experiments/C6_mini_case/README.md`](experiments/C6_mini_case/README.md)。
+- 主验证：6 条件 × 256 世界（N=2000）；非线性 sweep：7×5×64 世界（N=1200）；校准：300 组 × 4 seed（仅训练窗）。
+- 摘要：FULL 通过预注册 S1–S5（相对 MATERIAL/BLIND 更好）；但峰值过冲、峰值晚 1 天、90% 区间覆盖仅 20%、后段再反弹未抓住；**不是精确预测**；只测叙事/媒体/商业/平台，**NC/文武未测**。
+- 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`sweep.csv`、`train_metrics.json`、`run.json`、`figures/`。
+
 ### 软成本校准（未单独放目录，记录在 `04`/实验日志）
 
 - `quad=0`：5000 年 tech 77、pop 1,000,000、3000 年后饥荒 0；失控。

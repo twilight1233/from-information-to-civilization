@@ -47,6 +47,12 @@ civsim 的定位是**教具 + 科研工具（Lean-like）**：不是预测器、
 - **未做**：CRN、预注册、消融矩阵、多 seed/参数敏感性、1500–2000 年截断检验、外部 stylized facts/盲评、形式化证明、资源/灾害。
 - **下一步**：T1 剩余（CRN→预注册→消融→敏感性）；**不要**在验证框架稳之前加 C5/C6。
 
+## C6-mini 独立原型（CASE-X，2026-12-18）
+
+- 不改 C1–C4.1 主模型；第一例是**海外真实事件的脱敏事件条件回测**：代码 [`推演程序/c6_mini/`](推演程序/c6_mini/README.md)，预注册 [`PREREGISTRATION.md`](推演程序/c6_mini/PREREGISTRATION.md)，结果 [`results/experiments/C6_mini_case/`](results/experiments/C6_mini_case/README.md)。
+- 摘要：FULL 通过预注册 S1–S5（相对 MATERIAL/BLIND 明显更好）；但峰值过冲、峰值晚 1 天、90% 区间覆盖仅 20%、后段再反弹未抓住；**不是精确预测**；只测叙事/媒体/商业/平台，**NC/文武未测**；不证明“所有人被绑架”。
+- 多世界：主验证 6 条件 × 256 世界；非线性 sweep 7×5×64 世界；叙事 gain 存在明显阈值/饱和；算法/认同消融在本参数化下弱（探索性）。
+
 ## 怎么跑
 
 ```bash
@@ -92,7 +98,9 @@ CRITIQUE.md             偏见、10 个最弱点和证伪条件
 12-C6-舆论斗争-去敏感化设计.md  C6-opinion 设计稿（双阵营舆论/社媒/商业/自发 NC/文武分类；不改代码）
 ALGORITHM.md             人类可读算法机制讲解（含 C6 未实现部分）
 推演程序/                Rust 源码、DESIGN、脚本
+推演程序/c6_mini/        C6-mini 独立 Python 原型（CASE-X；预注册/模型/数据/校准）
 results/                 精选实验输出/基线证据
+results/experiments/C6_mini_case/  CASE-X 预注册回测结果（图/表/失败记录）
 SCHEMA.md / schema.csv   数据字典（表格 + 机器可读）
 notes/给同学-civsim是怎么跑的.md  5 分钟讲解
 book-archive/            书稿/故事/raw（本地，不公开、不进 git）
@@ -111,4 +119,4 @@ reading/                 阅读笔记/原始聊天（本地，不公开、不进
 
 - 2026-12-16：v0.1 书稿骨架；v0.2 命名/语言/审计；F/E；v0.3.0 C1；v0.4.0 C2。
 - 2026-12-17：v0.5.0 C3；v0.6.0 C4；v0.6.1 C4.1；T1 基线；`11` 设计。
-- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据；**核心经验命题 A/证伪边界与可修改规则**；**市场调研 `MARKET.md` + 需求分析 `NEEDS.md`**；**C6-opinion 设计稿 `12`（自发 NC/社媒/舆论/商业/文武分类）**。
+- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据；**核心经验命题 A/证伪边界与可修改规则**；**市场调研 `MARKET.md` + 需求分析 `NEEDS.md`**；**C6-opinion 设计稿 `12`（自发 NC/社媒/舆论/商业/文武分类）**；**C6-mini 第一例 `CASE-X` 脱敏真实事件回测（预注册+结果+失败记录）**。
