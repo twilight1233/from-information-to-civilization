@@ -89,6 +89,7 @@ cargo build --release          # 需要 Rust；或 scripts/build.sh 在战7000 �
 ```
 FOUNDATIONS.md          建模依据（定义/假设/分层/边界）
 LITERATURE.md           学者借镜/借批/假设
+VALIDATION_METHODS.md   方法论借镜（POM/ODD/事件研究/校准/预测评估/长时段）
 MARKET.md               市场调研（现有项目/替代方案/空白/风险/访谈）
 NEEDS.md                需求分析（用户故事/FR/NFR/MoSCoW/验收/路线）
 SCHEMA.md / schema.csv  数据字典 + 可视化入口
@@ -125,4 +126,4 @@ reading/                 阅读笔记/原始聊天（本地，不公开、不进
 
 - 2026-12-16：v0.1 书稿骨架；v0.2 命名/语言/审计；F/E；v0.3.0 C1；v0.4.0 C2。
 - 2026-12-17：v0.5.0 C3；v0.6.0 C4；v0.6.1 C4.1；T1 基线；`11` 设计。
-- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据；**核心经验命题 A/证伪边界与可修改规则**；**市场调研 `MARKET.md` + 需求分析 `NEEDS.md`**；**C6-opinion 设计稿 `12`（自发 NC/社媒/舆论/商业/文武分类）**；**C6-mini 第一例 `CASE-X` 脱敏真实事件回测（预注册+结果+失败记录）**。
+- 2026-12-18：**仓库重组**：书稿下架到本地 `book-archive/`；公开仓库转为 civsim 研究；新增 `FOUNDATIONS/LITERATURE/CRITIQUE`；给同学讲解稿；T1 证据；**核心经验命题 A/证伪边界与可修改规则**；**市场调研 `MARKET.md` + 需求分析 `NEEDS.md`**；**C6-opinion 设计稿 `12`（自发 NC/社媒/舆论/商业/文武分类）**；**C6-mini 第一例 `CASE-X` 脱敏真实事件回测（预注册+结果+失败记录）**；**方法论借镜 `VALIDATION_METHODS`（POM/ODD/事件研究/校准/预测评分/长时段）**。
