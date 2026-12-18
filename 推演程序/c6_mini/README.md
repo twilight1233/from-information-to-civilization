@@ -5,6 +5,7 @@
 > **v1（预注册，46 天含前史）**：[`results/experiments/C6_mini_case/`](../../results/experiments/C6_mini_case/README.md)。
 > **v2（按真实事件时长=19 个交易日；事后改进，非独立验证）**：[`ITERATION-v2.md`](ITERATION-v2.md)、[`results/experiments/C6_mini_case_v2/`](../../results/experiments/C6_mini_case_v2/README.md)。
 > **CASE-Y（中国真实事件；25 个交易日；前/后两阶段诊断）**：[`results/experiments/C6_mini_case_y/`](../../results/experiments/C6_mini_case_y/README.md)。公开版 `CASE-Y`；真实映射在本地私密笔记。
+> **CASE-Y v2（非线性优化；事后，非独立验证）**：[`results/experiments/C6_mini_case_y2/`](../../results/experiments/C6_mini_case_y2/README.md)；`model_y2.py` / `run_case_y2.py` / `explore_y.py`。
 
 ## 这是什么
 
@@ -53,13 +54,20 @@ python3 plot_case_v2.py
 - 公开脱敏：`CASE-Y`；上市饮料企业 A / 非上市饮料企业 B；事件窗 25 个交易日（`e=0..24`）；Stage 1 `e=0..12` 校准，Stage 2 `e=13..24` 留出预测；真实事件/公司/日期在私密笔记。
 - 新增：`model_y.py`（有符号新闻、信任、阵营/国族认同、两阶段）、`calibrate_y.py`、`run_case_y.py`、`plot_case_y.py`、`params_y_selected.json`、`calibration_y/`、`data/case_y_daily.csv`、`data/event_timeline_y.csv`。
 - 结果：[`../../results/experiments/C6_mini_case_y/`](../../results/experiments/C6_mini_case_y/README.md)。
-- 摘要：Stage 1 成交量 `RMSE_log10=0.133`（1.36x）/corr 0.80、价格 `0.017`（1.04x）/corr 0.75；Stage 2 成交量 `0.135`（1.36x）/corr 0.31、价格 `0.027`（1.06x）/corr 0.20；**水平误差没变大，但后段方向/拐点/覆盖变差——远期动态问题，不是近期水平问题**。
+- 摘要（v1，留出诊断）：Stage 1 成交量 `0.133`/corr 0.80、价格 `0.017`/corr 0.75；Stage 2 成交量 `0.135`/corr 0.31、价格 `0.027`/corr 0.20；**水平误差没变大，但后段方向/拐点/覆盖变差——远期动态问题**。
+- **v2（非线性优化；事后）**：加入 salience/第二波事件、注意力饱和、信任损伤/hysteresis、power-law 成交量、sigmoid 交易；Stage 1 成交量 `0.123`/corr 0.87、价格 `0.008`/corr 0.81；Stage 2 成交量 `0.106`/corr 0.78、价格 `0.011`/corr 0.67；价格覆盖 100%；但 Stage 2 是事后调参，不是独立验证。
 
 ```bash
 # CASE-Y（在 c6_mini/ 下）
-python3 calibrate_y.py         # 仅 Stage 1；600 组 × 4 seed
-python3 run_case_y.py          # 25 天；256 世界；FULL/MATERIAL/BLIND
+python3 calibrate_y.py         # v1：仅 Stage 1；600 组 × 4 seed
+python3 run_case_y.py          # v1：25 天；256 世界；FULL/MATERIAL/BLIND
 python3 plot_case_y.py
+
+# CASE-Y v2（非线性；事后）
+python3 calibrate_y2.py        # 仅 Stage 1；600 组 × 4 seed（含 salience/damage）
+python3 run_case_y2.py         # 25 天；256 世界
+python3 explore_y.py           # 数据探索图
+python3 plot_case_y2.py        # 模型图 + 非线性响应图
 ```
 
 ## 复现

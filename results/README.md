@@ -81,6 +81,12 @@
 - 诊断：**水平误差没变大；后段方向/拐点/二次波错**（漏 e19 二次探底、e13/e14/e22/e24 二次量峰，提前修复）——远期动态问题，不是近期水平问题。
 - 文件：`condition_summary.csv`、`ensemble_paths.csv`、`world_metrics.csv`、`run.json`、`figures/`；报告：[`experiments/C6_mini_case_y/README.md`](experiments/C6_mini_case_y/README.md)。
 
+### `C6_mini_case_y2/` — CASE-Y v2（非线性优化；事后，非独立验证）
+
+- 加入 salience/第二波事件、注意力饱和、信任损伤/hysteresis、power-law 成交量、sigmoid 交易；见 `model_y2.py`、`explore_y.py`、`plot_case_y2.py`。
+- Stage 1 校准，Stage 2 事后优化（不是留出）；Stage 2 成交量 1.28x/corr 0.78、价格 1.03x/corr 0.67；价格覆盖 100%、成交量覆盖 50%；日方向 0.67；仍不并入主模型。
+- 报告：[`experiments/C6_mini_case_y2/README.md`](experiments/C6_mini_case_y2/README.md)。
+
 ### 软成本校准（未单独放目录，记录在 `04`/实验日志）
 
 - `quad=0`：5000 年 tech 77、pop 1,000,000、3000 年后饥荒 0；失控。
